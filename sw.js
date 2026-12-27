@@ -1,5 +1,5 @@
 // Çevrimdışı önbellek
-const ONBELLEK = 'col-yarisi-f01a65a23c';
+const ONBELLEK = 'col-yarisi-ae91f8697d';
 const DOSYALAR = ["./", "./index.html", "./oyun.js", "./grafik.js", "./GLTFLoader.js", "./BufferGeometryUtils.js", "./three.module.min.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./doku/catlak.webp", "./doku/deri.webp", "./doku/ruzgar.webp", "./model/cevre.glb", "./model/motor.glb", "./model/solucan.glb", "./ses/arti.mp3", "./ses/eksi.mp3", "./ses/kaceder.mp3", "./ses/n1.mp3", "./ses/n10.mp3", "./ses/n2.mp3", "./ses/n3.mp3", "./ses/n4.mp3", "./ses/n5.mp3", "./ses/n6.mp3", "./ses/n7.mp3", "./ses/n8.mp3", "./ses/n9.mp3", "./ses/olsun.mp3", "./ses/ovgu2.mp3", "./ses/ovgu3.mp3", "./ses/ovgu4.mp3", "./ses/ovgu5.mp3"];
 self.addEventListener('install', e => e.waitUntil(caches.open(ONBELLEK).then(c => c.addAll(DOSYALAR.map(d => new Request(d, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('col-yarisi-') && x !== ONBELLEK).map(x => caches.delete(x)))).then(() => self.clients.claim())));

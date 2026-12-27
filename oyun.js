@@ -3,9 +3,9 @@ import { S, K, yukle, yuk, motorYap, kayaYap, okYap, kapiYap, alevGuncel, Soluca
 
 /* ---------- ayarlar: oyunu buradan değiştir ---------- */
 const AYAR = {
-  yol: 2000,                                   // yarışın uzunluğu
-  duraklar: [.1, .26, .42, .58, .74, .9],      // yarışın neresinde soru çıkar (0-1)
-  soruSayisi: 1,                               // her durakta kaç soru sorulur
+  yol: 3000,                                   // yarışın uzunluğu
+  duraklar: [.12, .3, .48, .66, .84],      // yarışın neresinde soru çıkar (0-1)
+  soruSayisi: 2,                               // her durakta kaç soru sorulur
   enBuyuk: 10,                                 // sayılar ve sonuçlar en fazla kaç
   hiz: 34, turbo: 54,
 };
@@ -181,7 +181,7 @@ function ciz(dt) {
 /* ---------- soru ekranı: doğru cevap gelmeden kapanmaz ---------- */
 let sorulan = [], tekrarSor = [];
 function soruSec() {
-  if (tekrarSor.length && Math.random() < .6) return tekrarSor.shift();                   // zorlandığı soru geri gelir
+  if (!kacinci && tekrarSor.length && Math.random() < .6) return tekrarSor.shift();                   // zorlandığı soru geri gelir
   const kolay = ilkte < 1 && durakNo <= 2 ? 5 : AYAR.enBuyuk; let q;
   for (let i = 0; i < 40; i++) {
     if (Math.random() < .55) { const c = tam(2, kolay), a = tam(1, c - 1); q = { a, b: c - a, i: '+', c }; }
