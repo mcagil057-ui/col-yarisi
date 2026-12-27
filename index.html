@@ -8,13 +8,13 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#2c8c99">
+<meta name="theme-color" content="#7c8f9c">
 <style>
 :root{--gok:#2c8c99;--ufuk:#ffd59a;--kum:#e2a05a;--koyu:#3b2418;--krem:#fff4e0;--a:#e4572e;--b:#1f6feb;--iyi:#1f9d55}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:linear-gradient(var(--gok) 50%,#e0863a 50%);font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;color:var(--koyu);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#sahne{position:fixed;inset:0;margin:auto;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;container-type:inline-size;background:linear-gradient(var(--gok),#8cc9b4 24%,var(--ufuk) 42%);touch-action:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:linear-gradient(#7c8f9c,#c9c3ae 34%,#a5623a 52%,#5a3320) fixed;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;color:var(--koyu);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sahne{position:fixed;inset:0;margin:auto;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;container-type:inline-size;background:linear-gradient(#7c8f9c,#e3d8bb 40%,#a5623a 46%,#5a3320);touch-action:none}
 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:1cqw solid #fff;outline-offset:.6cqw}
@@ -28,6 +28,7 @@ button:focus-visible{outline:1cqw solid #fff;outline-offset:.6cqw}
 .yuv{pointer-events:auto;flex:none;width:13cqw;height:13cqw;display:grid;place-items:center;background:var(--krem)}
 .yuv svg{width:62%;height:62%}
 
+#yukle{position:absolute;inset:0;display:grid;place-items:center}#yukle i{width:60cqw;height:5cqw;border-radius:2cqw;background:rgba(59,36,24,.35);overflow:hidden}#yukle b{display:block;height:100%;width:0;background:var(--krem);transition:width .3s}
 #menu,#son{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9cqw 6cqw 9cqw}
 h1{font-size:15cqw;line-height:.95;font-weight:900;color:var(--krem);text-align:center;text-shadow:0 1.2cqw 0 var(--koyu);letter-spacing:-.02em}
 #alt{display:flex;flex-direction:column;align-items:center;gap:6cqw;width:100%}
@@ -84,7 +85,8 @@ h1{font-size:15cqw;line-height:.95;font-weight:900;color:var(--krem);text-align:
     <div id="sira" class="kutu" aria-label="Sıran">6</div>
     <div id="yol" aria-hidden="true"></div>
   </div>
-  <section id="menu">
+  <div id="yukle" role="status" aria-label="Yükleniyor"><i><b id="dolu"></b></i></div>
+  <section id="menu" hidden>
     <h1>Çöl Yarışı</h1>
     <div id="alt">
       <div id="renk" role="group" aria-label="Motorunun rengini seç"></div>
