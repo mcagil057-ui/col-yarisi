@@ -95,3 +95,12 @@ a.mod svg{height:12cqw}
 #nitro.yaniyor{color:#ffd23f;transform:scale(.94)}
 #harita{inset:auto;right:4cqw;top:4cqw;width:22cqw!important;height:36cqw!important;border-radius:3cqw;border:.9cqw solid var(--krem);box-shadow:0 1.6cqw 0 rgba(59,36,24,.35);pointer-events:none}
 #ust:has(~#harita){right:29cqw!important}
+/* üç oyunlu seçici */
+#mod{gap:2.6cqw}#mod a,#mod span{width:28cqw;height:19cqw}#mod svg{width:21cqw;height:13cqw}
+.modlar{display:flex;gap:4cqw;margin-top:4cqw;flex:none}.modlar a.mod{margin:0}
+/* Canavar Kamyon: soru kartı yolun üstünde durur, rampalar görünür kalır */
+#kart{position:absolute;left:4cqw;right:4cqw;top:24cqw;background:var(--krem);border-radius:4cqw;box-shadow:0 1.6cqw 0 rgba(20,12,8,.6);padding:2.6cqw 3cqw 3.4cqw;display:flex;flex-direction:column;align-items:center;gap:2.4cqw;animation:pat .4s cubic-bezier(.2,1.5,.4,1)}
+#kart #islem{margin:0;font-size:15cqw;padding-right:12cqw}#kart #islem .so{width:16cqw;height:16cqw;font-size:12cqw;border-width:1cqw}
+#kart #nesne{flex:none;display:flex;flex-direction:row;gap:1.2cqw}#kart .kt{--k:calc((86cqw - var(--n)*1.2cqw)/var(--n));width:min(9.5cqw,var(--k));height:min(9.5cqw,var(--k));font-size:5.6cqw;font-style:normal;border-radius:1.6cqw;box-shadow:inset 0 -1.2cqw 0 rgba(0,0,0,.22)}
+#kart .kt.git{border-width:.6cqw}#kart .kt.git::after{width:7cqw;height:1.1cqw}
+#kart #tekrar{right:2.6cqw;top:2.8cqw;width:14cqw;height:14cqw}
