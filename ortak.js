@@ -10,12 +10,12 @@ export const bekle = ms => new Promise(r => setTimeout(r, ms));
 const SESLER = ['n1','n2','n3','n4','n5','n6','n7','n8','n9','n10','arti','eksi','kaceder','olsun','ovgu2','ovgu3','ovgu4','ovgu5'];
 const kaynak = {};
 export const sesYukle = () => SESLER.forEach(async a => { try { const r = await fetch('ses/' + a + '.mp3'); if (!r.ok) throw 0; kaynak[a] = URL.createObjectURL(await r.blob()); } catch (e) {} });
-const calar = new Audio(); let soz = 0;
-export function sus() { soz++; calar.pause(); }
+const calar = new Audio(); let soz = 0, kes = null;
+export function sus() { soz++; calar.pause(); kes && kes(); }
 function cal(ad) {
   return new Promise(bit => {
-    let t; const son = () => { clearTimeout(t); if (calar.onended === son) calar.onended = calar.onerror = null; bit(); };
-    calar.onended = calar.onerror = son;
+    let t; const son = () => { clearTimeout(t); if (kes === son) kes = null; if (calar.onended === son) calar.onended = calar.onerror = null; bit(); };
+    calar.onended = calar.onerror = kes = son;
     calar.src = kaynak[ad] || 'ses/' + ad + '.mp3';
     t = setTimeout(son, 5000);                 // ses takılırsa oyun durmasın
     calar.play().catch(() => { clearTimeout(t); t = setTimeout(son, calar.onended === son ? 600 : 0); });
@@ -83,12 +83,13 @@ async function cevapla(b) {
   if (+b.dataset.x === q.c) {
     b.classList.add('dog'); const so = $('#islem .so'); so.textContent = q.c; so.classList.add('tm'); fx.dogru();
     if (!q.yanlis) soru.ilkte += 1 / soru.sayi; else { soru.ilkte += .35 / soru.sayi; tekrarSor.push({ a: q.a, b: q.b, i: q.i, c: q.c, k: q.k }); }
-    await Promise.race([de(q.yanlis > 1 ? 'ovgu5' : 'ovgu' + tam(2, 4)), bekle(2600)]); await bekle(150); if (!soru.acik) return;
+    await Promise.race([de(q.yanlis > 1 ? 'ovgu5' : 'ovgu' + tam(2, 4)), bekle(2600)]); await bekle(150); await kapat.bekle(); if (!soru.acik || Q !== q) return;
     if (++kacinci < soru.sayi) soruGoster(); else { $('#soru').hidden = true; Q = null; soru.acik = false; bitince(); }
   } else {                                     // yanlışta ceza yok: kutuları birlikte say, sonra yeniden dene
-    q.yanlis++; b.classList.add('yan', 'sal'); fx.yanlis(); await de('olsun');
+    q.yanlis++; b.classList.add('yan', 'sal'); fx.yanlis(); await de('olsun'); await kapat.bekle();
     no = 0; const kt = [...document.querySelectorAll('button.kt')]; kt.forEach(k => k.textContent = '');
-    for (const k of kt) { if (Q !== q) return; await sayKutu(k); await bekle(130); }
+    for (const k of kt) { if (Q !== q) return; await kapat.bekle(); if (Q !== q) return; await sayKutu(k); await bekle(130); }
+    if (Q !== q) return;
     kilit = false;
   }
 }
@@ -96,4 +97,24 @@ $('#tekrar').onclick = () => { if (!kilit) oku(); };
 
 export const yildizlar = (n, dolu) => [...Array(n)].map((_, i) => `<svg class="${i < dolu ? 'v' : ''}" viewBox="0 0 24 24"><path d="M12 1l3.300 7.200 7.700.900-5.700 5.300 1.500 7.800L12 18.300 5.200 22.200l1.500-7.800L1 9.100l7.700-.900z"/></svg>`).join('');
 for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { sus(); ac && ac.suspend(); } else { ac && ac.resume(); if (soru.acik && !kilit) oku(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sus(); ac && ac.suspend(); } else { ac && ac.resume(); if (soru.acik && !kilit && !kapat.acik) oku(); } });
+
+/* ---------- sağ üstteki kapatma işareti: iki kez sorar. Oyundayken ana menüye döner, ana menüdeyken oyunu kapatır ---------- */
+const IKON = { carpi: '<path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/>', tik: '<path d="M4 13l5.500 5.500L20 6" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>', oyna: '<path d="M6 3l15 9-15 9z" fill="currentColor"/>' }, ikon = a => `<svg viewBox="0 0 24 24">${IKON[a]}</svg>`;
+$('#sahne').insertAdjacentHTML('beforeend', `<button id="kapa" class="kutu" aria-label="Kapat" hidden>${ikon('carpi')}</button>
+  <section id="emin" role="alertdialog" aria-labelledby="eminYazi" hidden><div><p id="eminYazi"></p><div id="eminDug"><button id="evet" class="kutu">${ikon('tik')}<span>Evet</span></button><button id="hayir" class="kutu">${ikon('carpi')}<span>Hayır</span></button></div></div></section>
+  <button id="uyku" aria-label="Oyun kapandı, yeniden açmak için dokun" hidden>${ikon('oyna')}<b>Oyun kapandı</b><span>Yeniden açmak için dokun</span></button>`);
+export const kapat = {
+  acik: false, uyku: false, menude: () => true, menuye() {}, goster(v) { $('#kapa').hidden = !v; },
+  async bekle() { while (kapat.acik) await bekle(80); },
+};
+let kacKez = 0;
+const sorEmin = n => { kacKez = n; $('#eminYazi').textContent = n === 1 ? 'Kapatayım mı?' : 'Emin misin?'; $('#eminDug').classList.toggle('ters', n === 2); const p = $('#emin>div'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; fx.dur(); };
+$('#kapa').onclick = () => { if (kapat.acik) return; kapat.acik = true; sus(); $('#emin').hidden = false; sorEmin(1); };
+$('#hayir').onclick = () => { $('#emin').hidden = true; kapat.acik = false; if (soru.acik && !kilit) oku(); };
+$('#evet').onclick = () => {
+  if (kacKez === 1) return sorEmin(2); $('#emin').hidden = true; sus();
+  if (!kapat.menude()) { soru.acik = false; Q = null; kilit = false; $('#soru').hidden = true; kapat.menuye(); kapat.acik = false; return; }
+  kapat.uyku = true; $('#uyku').hidden = false; ac && ac.suspend(); window.close();      // tarayıcı kapatmaya izin vermezse oyun durur, bu ekran kalır
+};
+$('#uyku').onclick = () => { $('#uyku').hidden = true; kapat.uyku = kapat.acik = false; ac && ac.resume(); };
