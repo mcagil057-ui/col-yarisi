@@ -62,7 +62,7 @@ function kur() {
 function sirala() { return [...bitenler, ...[ben, ...rakip].filter(m => !m.bitti).sort((a, b) => b.d - a.d)]; }
 
 function surus(m, dt) {
-  m.carp = Math.max(0, m.carp - dt); m.koru = Math.max(0, (m.koru || 0) - dt); m.turbo = Math.max(0, m.turbo - dt);
+  m.carp = Math.max(0, m.carp - dt); m.koru = Math.max(0, (m.koru || 0) - dt); m.sek = Math.max(0, (m.sek || 0) - dt); m.turbo = Math.max(0, m.turbo - dt);
   let hv;
   if (m.ben) { hv = m.carp ? AYAR.hiz * .6 : m.turbo ? AYAR.turbo : AYAR.hiz; m.hx = sinir(hedefX, -W + .8, W - .8); }
   else {
@@ -79,19 +79,30 @@ function surus(m, dt) {
   const [tut, en, yum] = m.ben ? [11, 24, 34] : [3.6, 9, 9], kv = sinir((m.hx - m.x) * tut, -en, en); m.vx += (kv - m.vx) * (1 - Math.exp(-dt * yum)); m.it = sinir(m.it * Math.exp(-dt * 5), -10, 10);      // yana hızı sınırlı; it: çarpışmadan kalan savrulma
   m.x = sinir(m.x + (m.vx + m.it) * dt, -W, W); m.yat += (sinir((m.vx + m.it) * -.05, -.6, .6) - m.yat) * Math.min(1, dt * 9);
 }
+/* taşa çarpan motor yavaşlar, nitrosu söner, sekip yalpalar; az önce çarpan (koru) ikinci kez yavaşlamaz ama yine seker */
+function tasaVur(m) { m.sek = .5; if (m.koru) return; m.turbo = 0; m.carp = .55; m.koru = 2; }
+/* parçalanan taş: küçük taşlar saçılır, yerde seker */
+const KN = 48, kirikler = []; let kirikM = null; const kirO = new T.Object3D();
+function kirik(e, m) {
+  if (!kirikM) return; for (let i = 0; i < 16; i++) { if (kirikler.length >= KN) kirikler.shift(); const a = rast(-.9, .9) + (i % 2) * Math.PI; kirikler.push({ x: e.x + Math.cos(a) * 1.1, y: yuk(e.x, e.d) + rast(.4, 1.6), d: e.d + rast(0, .8), vx: Math.cos(a) * rast(4, 13) + m.vx * .2, vy: rast(5, 14), vd: m.v * rast(.6, 1.1), o: rast(.18, .48), t: rast(1, 1.5), r: rast(0, 6), w: rast(-11, 11) }); }
+}
+function kirikGuncel(dt) {
+  if (!kirikM) return; for (let i = kirikler.length; i--;) { const k = kirikler[i]; k.t -= dt; if (k.t <= 0) { kirikler.splice(i, 1); continue; } k.vy -= 24 * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.d += k.vd * dt; k.r += k.w * dt; const y = yuk(k.x, k.d) + k.o * .5; if (k.y < y) { k.y = y; k.vy = Math.abs(k.vy) * .42; k.vx *= .7; k.vd *= .7; k.w *= .7; } }
+  kirikler.forEach((k, i) => { kirO.position.set(k.x, k.y, -k.d); kirO.rotation.set(k.r, k.r * .7, k.r * .4); kirO.scale.setScalar(k.o * Math.min(1, k.t * 4)); kirO.updateMatrix(); kirikM.setMatrixAt(i, kirO.matrix); }); kirikM.count = kirikler.length; kirikM.instanceMatrix.needsUpdate = true;
+}
 function carpisma(dt) {
   if (durum === 'yaris') {
   for (const e of engeller) {
     const on = e.d - ben.d; if (e.vur || on > 3.4 || on < -3.4) continue; if (e.tur === 'kaya' && siyir(ben, e, on)) continue; if (on > 2.4 || on < (e.tur === 'kaya' ? -.6 : -2.4)) continue;             // yanından geçilen taşa sonradan çarpılmaz
     if (Math.abs(e.x - ben.x) < (e.tur === 'kaya' ? 1.6 : 2)) {
       e.vur = true;
-      if (e.tur === 'turbo') { ben.turbo = 1.3; fx.turbo(); } else { if (ben.turbo || ben.koru) { sarsinti = .12; fx.parca(); } else { ben.carp = .55; ben.koru = 2; sarsinti = .3; fx.carp(); } e.g.visible = false;   // hızlıyken taşı parçalar, yavaşlamaz
+      if (e.tur === 'turbo') { ben.turbo = 1.3; fx.turbo(); } else { tasaVur(ben); sarsinti = ben.v > 42 ? .55 : .35; fx.carp(); fx.parca(); e.g.visible = false; kirik(e, ben);
         toz(e.x, yuk(e.x, e.d) + .8, -e.d, 34, 1.3, 9, [.42, .22, .13], .6); }
     }
   }
   if (sol && !sol.vur && !ben.koru && yakin.carpar(ben.x, yuk(ben.x, ben.d) + 1, -ben.d, .7)) { sol.vur = 1; ben.carp = .7; ben.koru = 2; ben.turbo = 0; sarsinti = .6; fx.carp(); toz(ben.x, yuk(ben.x, ben.d) + 1, -ben.d - 1, 20, 1.2, 6); hedefX = sol.x > 0 ? -3.5 : 3.5; }
   for (const r of rakip) {                      // rakip de taşa ve solucana çarpar, oktan hızlanır
-    if (r.bitti) continue; for (const e of engeller) { const on = e.d - r.d; if (on > 3.4 || on < -3.4 || (e.tur === 'kaya' && !e.vur && siyir(r, e, on))) continue; if (on > 2.4 || on < (e.tur === 'kaya' ? -.6 : -1.6) || Math.abs(e.x - r.x) >= 1.6) continue; if (e.tur === 'turbo') { if (r.ok !== e) { r.ok = e; r.turbo = 1.3; } } else if (!e.vur) { e.vur = true; e.g.visible = false; if (!r.turbo) r.carp = .55; if (Math.abs(r.d - ben.d) < 120) toz(e.x, yuk(e.x, e.d) + .8, -e.d, 24, 1.2, 8, [.42, .22, .13], .6); } }
+    if (r.bitti) continue; for (const e of engeller) { const on = e.d - r.d; if (on > 3.4 || on < -3.4 || (e.tur === 'kaya' && !e.vur && siyir(r, e, on))) continue; if (on > 2.4 || on < (e.tur === 'kaya' ? -.6 : -1.6) || Math.abs(e.x - r.x) >= 1.6) continue; if (e.tur === 'turbo') { if (r.ok !== e) { r.ok = e; r.turbo = 1.3; } } else if (!e.vur) { e.vur = true; e.g.visible = false; tasaVur(r); if (Math.abs(r.d - ben.d) < 120) kirik(e, r), toz(e.x, yuk(e.x, e.d) + .8, -e.d, 24, 1.2, 8, [.42, .22, .13], .6); } }
     if (sol && !r.koru && Math.abs(sol.d - r.d) < 55 && yakin.carpar(r.x, yuk(r.x, r.d) + 1, -r.d, .5)) { r.carp = .7; r.koru = 2; r.turbo = 0; }
   }
   }
@@ -128,7 +139,7 @@ function adim(dt) {
     if (durum === 'bitis' && Math.random() < dt * 14) { const r = new T.Color(RENK[tam(0, 5)]); toz(rast(-6, 6), yuk(0, ben.d + 9) + 11, -ben.d - rast(4, 14), 6, 1.6, 5, [r.r * 1.3, r.g * 1.3, r.b * 1.3], 1); }
   }
   if (durum !== 'soru') solucanGuncel(dt);
-  sarsinti = Math.max(0, sarsinti - dt); if (durum !== 'soru') tozGuncel(dt);
+  sarsinti = Math.max(0, sarsinti - dt); if (durum !== 'soru') { tozGuncel(dt); kirikGuncel(dt); }
 }
 let kamY = 0;
 /* ---------- mini harita: önündeki 105 m ile arkandaki 35 m ---------- */
@@ -150,7 +161,7 @@ function ciz(dt) {
   const menu = durum === 'menu', sm = [ben, ...rakip];
   sm.forEach((m, i) => {
     const x = menu && !m.ben ? [-3.4, 3.4, -4.6, 4.6, 0][i - 1] : m.x, d = menu && !m.ben ? [5, 5, 10, 10, 13][i - 1] : m.d, { g, i: ic } = m.m;
-    g.position.set(x, yuk(x, d) + 1.02 + Math.sin(zaman * 3 + m.faz) * .09, -d); g.rotation.x = Math.atan2(yuk(x, d + 1.6) - yuk(x, d - 1.6), 3.2);
+    g.position.set(x, yuk(x, d) + 1.02 + Math.sin(zaman * 3 + m.faz) * .09 + Math.sin((m.sek || 0) * 6.283) * 1.1, -d); g.rotation.x = Math.atan2(yuk(x, d + 1.6) - yuk(x, d - 1.6), 3.2) + Math.sin((m.sek || 0) * 6.283) * .3;
     g.visible = menu || m.ben || m.d > ben.d - 3.2;   // arkada kalan motor kamerayı kapatmasın
     ic.rotation.set(m.carp ? Math.sin(zaman * 40) * .12 : Math.sin(zaman * 2.1 + m.faz) * .015, m.yat * -.5, m.yat); m.m.alev = m.turbo ? 3.2 : durum === 'yaris' ? 1.35 : .55; m.m.m.userData.u.uGuc.value = m.turbo ? 1.8 : 1;
   });
@@ -209,7 +220,8 @@ function dongu(t) {
 yukle($('#c'), o => $('#dolu').style.width = o * 100 + '%').then(() => {
   motorlar = RENK.map(motorYap); yakin = new Solucan(2.15, 44); uzak = new Solucan(3.3, 52);
   beyaz = new T.Mesh(new T.ConeGeometry(.34, .55, 4), new T.MeshBasicMaterial({ color: new T.Color(1.6, 1.6, 1.5) })); beyaz.geometry.rotateX(Math.PI); S.add(beyaz);   // çocuğun motorunu gösteren işaret
+  { const k = kayaYap(1); kirikM = new T.InstancedMesh(k.geometry, k.material, KN); kirikM.frustumCulled = false; kirikM.count = 0; S.add(kirikM); }
   boyut(); addEventListener('resize', boyut); renkSec(secili); $('#yukle').hidden = true; goster('#menu'); sesYukle(); requestAnimationFrame(dongu);
-  if (location.search.includes('dene')) window.DENE = { soru, kur: () => { kur(); noktalar(); }, surdur: () => { durum = 'yaris'; }, hepsi: () => ({ ben, rakip }), hizOlc, yuk, motorlar, kalite, AYARG, T, K, adim, ciz, bilgi: () => ({ durum, d: ben.d, x: ben.x, v: ben.v, turbo: ben.turbo, carp: ben.carp, Q: soru.Q, ilkte: soru.ilkte, sol, sira: sirala().indexOf(ben) + 1, kilit: soru.kilit, cizim: cz, kalite }), git: x => hedefX = x, engeller: () => engeller, soruSec, solucanCikar, yakin };
+  if (location.search.includes('dene')) window.DENE = { soru, kur: () => { kur(); noktalar(); }, surdur: () => { durum = 'yaris'; }, hepsi: () => ({ ben, rakip }), hizOlc, yuk, motorlar, kalite, AYARG, T, K, adim, ciz, bilgi: () => ({ durum, d: ben.d, x: ben.x, v: ben.v, turbo: ben.turbo, carp: ben.carp, sek: ben.sek, kirik: kirikler.length, Q: soru.Q, ilkte: soru.ilkte, sol, sira: sirala().indexOf(ben) + 1, kilit: soru.kilit, cizim: cz, kalite }), git: x => hedefX = x, engeller: () => engeller, soruSec, solucanCikar, yakin };
 }).catch(e => { console.error(e); $('#yukle').hidden = true; $('#hata').hidden = false; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
