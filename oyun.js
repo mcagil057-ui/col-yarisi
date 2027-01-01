@@ -107,11 +107,10 @@ function carpisma(dt) {
   }
   }
   /* motorlar katıdır: iç içe geçen çift aynı adımda ayrılır. Çocuğun motoru yavaşlatılmaz; yalnız yandaki motor yol kenarına dayanınca yana daha fazla gidemez */
-  const hep = [ben, ...rakip]; for (let tur = 0; tur < 4; tur++) for (let i = 0; i < 6; i++) for (let k = i + 1; k < 6; k++) {
-    const a = hep[i], b = hep[k], dx = b.x - a.x, dd = b.d - a.d, ek = (a.ek ||= {}); let ix = EN - Math.abs(dx), id = BOY - Math.abs(dd); if (ix <= 0 || id <= 0) { if (!tur) ek[b.no] = 0; continue; } const yn = ek[b.no] ||= ix < id ? 1 : 2;      // ayrılma yönü temas bitene dek değişmez
-   
+  const hep = [ben, ...rakip]; for (let tur = 0; tur < 14; tur++) for (let i = 0; i < 6; i++) for (let k = i + 1; k < 6; k++) {
+    const a = hep[i], b = hep[k], dx = b.x - a.x, dd = b.d - a.d, ek = (a.ek ||= {}); let ix = EN - Math.abs(dx), id = BOY - Math.abs(dd); if (ix <= 0 || id <= 0) { if (!tur) ek[b.no] = 0; continue; } let yn = ek[b.no] ||= ix < id ? 1 : 2; if (!tur && (yn === 1 ? id < ix * .4 : ix < id * .4)) yn = ek[b.no] = 3 - yn;      // ayrılma yönü temas boyunca aynı kalır, yalnız öteki yön çok daha kısaysa değişir
     if (yn === 1) {                             // yan yana
-      ix = Math.min(ix, .1);      const y = Math.sign(dx) || (k % 2 ? 1 : -1), pa = a.ben ? 0 : .5, hiz = (a.vx + a.it - b.vx - b.it) * y; b.x += y * ix * (1 - pa); a.x -= y * ix * pa; if (hiz > 0) { b.it += y * hiz * (1 - pa) * 1.1; a.it -= y * hiz * pa * 1.1; }
+      ix = Math.min(ix, .1);      const y = Math.sign(dx) || (k % 2 ? 1 : -1), pa = a.ben ? (tur > 5 ? 1 : 0) : .5, hiz = (a.vx + a.it - b.vx - b.it) * y; b.x += y * ix * (1 - pa); a.x -= y * ix * pa; if (a.ben && tur > 5) { if (a.vx * y > 0) a.vx = 0; } else if (hiz > 0) { b.it += y * hiz * (1 - pa) * 1.1; a.it -= y * hiz * pa * 1.1; }
       for (const [m, o, q] of [[a, b, -y], [b, a, y]]) if (Math.abs(m.x) > W) { const f = Math.abs(m.x) - W; m.x = Math.sign(m.x) * W; m.it = 0; o.x = sinir(o.x - q * f, -W, W); if (o.vx * q > 0) o.vx = 0; }
     } else {                                    // arkadan
       const on = dd > 0 ? b : a, ar = dd > 0 ? a : b; id = Math.min(id, .12); if (ar.ben) { on.d += id; on.v = Math.max(on.v, Math.min(ar.v, AYAR.turbo)); on.it += ((on.x - ar.x) || rast(-1, 1)) > 0 ? .5 : -.5; } else if (on.ben) { ar.d -= id; ar.v = Math.min(ar.v, on.v); } else { on.d += id / 2; ar.d -= id / 2; const o = (on.v + ar.v) / 2; if (ar.v > on.v) { on.v = o + .4; ar.v = o - .4; } on.it += on.x > ar.x ? .2 : -.2; } }
@@ -119,7 +118,7 @@ function carpisma(dt) {
 }
 /* taşa yandan değen ya da sıyıran motor taşın içinden geçmez, yanından kayar */
 function siyir(m, e, on) {
-  const dx = m.x - e.x, a = Math.abs(dx), y = Math.sign(dx) || 1, yan = on < .6 || m.sy === e; if (!yan && a < 1.6) return false; m.sy = e; const ic = 2.15 - a; if (ic > 0) { m.x = sinir(m.x + y * Math.min(ic, .11), -W, W); if (m.vx * y < 0) m.vx = 0; if (m.it * y < 0) m.it = 0; } return true;
+  const dx = m.x - e.x, a = Math.abs(dx), y = Math.sign(dx) || 1; if (!m.ben && a < 1.1 && on > -.6) return false; const yan = on < .6 || m.sy === e; if (!yan && a < 1.6) return false; m.sy = e; const ic = 2.15 - a; if (ic > 0) { m.x = sinir(m.x + y * Math.min(ic, .11), -W, W); if (m.vx * y < 0) m.vx = 0; if (m.it * y < 0) m.it = 0; } return true;
 }
 
 function adim(dt) {

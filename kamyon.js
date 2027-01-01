@@ -102,11 +102,11 @@ function indi() {
 
 /* ---------- bir adım (sabit 1/120 sn) ---------- */
 function fizik(h) {
-  const q = rampa, soruVar = q && q.Q && !soru.kapali, dOnce = d;
+  const q = rampa, soruVar = q && q.Q && !soru.kapali, dOnce = d; let orta = 1;      // orta: soruda beklerken kamyon ortaya gelir, yoksa kenarda ekranın dışında kalıyordu
   let hv = nit ? AYAR.nitro : AYAR.hiz; if (durum === 'bitis') hv = 0;
-  if (q && !hava) { const kal = q.d - DUR - d; if (soruVar && q.sec < 0) { hv = Math.min(hv, kal > .15 ? Math.sqrt(2 * 13 * Math.max(0, kal)) + .25 : 0); if (kal <= .15) v = 0; if (v > hv) v = hv; } else if (kal < 24) hv = soruVar && !q.iyi ? AYAR.kucuk : AYAR.buyuk + 2; if (kal < 14 && (!soruVar || q.sec >= 0)) { if (q.yol === undefined || kal > 8) q.yol = soruVar ? q.sec : serit(hx); hx = SERIT[q.yol]; } }      // rampaya yaklaşınca şerit kilitlenir
+  if (q && !hava) { const kal = q.d - DUR - d; if (soruVar && q.sec < 0) { hv = Math.min(hv, kal > .15 ? Math.sqrt(2 * 13 * Math.max(0, kal)) + .25 : 0); if (kal <= .15) v = 0; if (v > hv) v = hv; orta = 1 - yum(26, 9, kal); } else if (kal < 24) hv = soruVar && !q.iyi ? AYAR.kucuk : AYAR.buyuk + 2; if (kal < 14 && (!soruVar || q.sec >= 0)) { if (q.yol === undefined || kal > 8) q.yol = soruVar ? q.sec : serit(hx); hx = SERIT[q.yol]; } }      // rampaya yaklaşınca şerit kilitlenir
   const iv = durum === 'bitis' ? 11 : hv > 27 ? 23 : 13; if (nit) { nit = Math.max(0, nit - h); } else yakit = Math.min(1, yakit + h / AYAR.nitroDol); if (!hava) v += sinir(hv - v, -iv * h * 1.4, iv * h); d += v * h;
-  const ex = x; if (!hava) { const vi = sinir((hx - x) * 10, -24, 24) * sinir(v / 9, 0, 1); vxx += (vi - vxx) * (1 - Math.exp(-h * 32)); x = sinir(x + vxx * h, -XS, XS); } else vxx = 0; const vx = (x - ex) / h; hizX = vx;      // ağır araç: yana hızı sınırlı ve yumuşak başlar
+  const ex = x; if (!hava) { const vi = sinir((hx * orta - x) * 10, -24, 24) * sinir(v / 9, 0, 1); vxx += (vi - vxx) * (1 - Math.exp(-h * 32)); x = sinir(x + vxx * h, -XS, XS); } else vxx = 0; const vx = (x - ex) / h; hizX = vx;      // ağır araç: yana hızı sınırlı ve yumuşak başlar
   sap += (sinir(Math.atan2(-vx, Math.max(8, v)), -.5, .5) - sap) * Math.min(1, h * 11); don -= (hava ? 20 : v) * h;
   if (hava) {
     hava.t += h; y += vy * h; vy -= G0 * h; const u = sinir(hava.t / hava.sure, 0, 1), k = yum(.10, .86, u);
@@ -120,8 +120,8 @@ function fizik(h) {
     if (d >= rr.d + RB - .25) ucur(rr); return;
   }
   let F = 0, My = 0, Mr = 0, it = 0; for (const t of tek) { const p = y + Math.sin(yun) * t.z + Math.sin(yat) * t.x, c = t.h - p; if (c > 0) { const hz = vy + wy * t.z + wr * t.x, f = Math.max(0, 14 * c - 1.7 * hz); F += f; My += f * t.z; Mr += f * t.x; if (c > .6) it = Math.max(it, c - .6); } t.c = sinir(c, -.46, .95); }
-  if (it) { y += it * .35; if (vy < 0) vy *= -.24; else vy = Math.max(vy, Math.min(4.2, it * 9)); } vy += (F - G0) * h; wy += (My / 2.3 - yun * 5) * h; wr += (Mr / 1.7 - yat * 7 + sinir(vx, -14, 14) * 1.3) * h; wy *= 1 - h * .8; wr *= 1 - h * 1.5; y += vy * h; yun = sinir(yun + wy * h, -.5, .55); yat = sinir(yat + wr * h, -.32, .32); if (y < -.55) { y = -.55; vy = Math.max(0, vy); }
-  const ac = tek.map(t => ayak(t) - (y + Math.sin(yun) * t.z + Math.sin(yat) * t.x)), dip = Math.max(0, ...ac.map(c => c - .95)); y += dip; tek.forEach((t, i) => { t.c = sinir(ac[i] - dip, -.46, .95); });      // teker zeminin altına inemez, gövde kalkar
+  let pay = 16 * h; if (it) { const a = Math.min(pay * .7, it * .35); y += a; pay -= a; if (vy < 0) vy *= -.24; else vy = Math.max(vy, Math.min(4.2, it * 9)); } vy += (F - G0) * h; wy += (My / 2.3 - yun * 5) * h; wr += (Mr / 1.7 - yat * 7 + sinir(vx, -14, 14) * 1.3) * h; wy *= 1 - h * .8; wr *= 1 - h * 1.5; y += vy * h; yun = sinir(yun + wy * h, -.5, .55); yat = sinir(yat + wr * h, -.32, .32); if (y < -.55) { y = -.55; vy = Math.max(0, vy); }
+  const ac = tek.map(t => ayak(t) - (y + Math.sin(yun) * t.z + Math.sin(yat) * t.x)), dip = Math.min(pay, Math.max(0, ...ac.map(c => c - .95))); y += dip; tek.forEach((t, i) => { t.c = sinir(ac[i] - dip, -.46, .95); });      // teker zeminin altına inemez, gövde kalkar
   ezMi(h);
 }
 function nesneler(h) {
@@ -132,10 +132,10 @@ function nesneler(h) {
 const egz = V(0, 0, 0); function alevAt(n) { for (let i = 0; i < n; i++) for (const s of [-1, 1]) { egz.set(s * .80, 3.95 - MER, 1.28).applyQuaternion(q0); parca(x + egz.x, y + MER + egz.y, -d + egz.z, { k: 2, vx: rast(-.6, .6), vy: rast(3, 6), vz: -v + rast(5, 9), b: rast(.28, .5), bu: .25, s: rast(.14, .28), r: Math.random() < .3 ? [1.2, 2.2, 7] : [8, 3.2, .7], al: 1, su: .4 }); } }
 const nitroOlur = () => durum === 'surus' && !kapat.acik && !hava && !nit && yakit >= 1 && !(rampa && rampa.d - d < 62);
 function nitroBas() { if (!nitroOlur()) return; nit = AYAR.nitroSure; yakit = 0; sars = .45; cosk = Math.min(1, cosk + .3); fx.turbo(); bip(90, 420, 1.1, 'sawtooth', .10); }
-let birik = 0, kapatOnce = false, kbek = 0, vxx = 0;
+let kapatOnce = false, kbek = 0, vxx = 0;
 function adim(dt) {
   if (window.DENE?.dur) return 0; zaman += dt; sars = Math.max(0, sars - dt * 1.6); cosk += (.22 - cosk) * Math.min(1, dt * .45); if (durum === 'menu') { menuA += dt; return dt; } if (durum === 'geri') return dt;
-  const yavas = hava && hava.iyi ? 1 - .42 * yum(.18, .34, hava.t / hava.sure) * (1 - yum(.66, .82, hava.t / hava.sure)) : 1; dt *= yavas; birik += dt; while (birik >= 1 / 120) { birik -= 1 / 120; fizik(1 / 120); nesneler(1 / 120); }
+  const yavas = hava && hava.iyi ? 1 - .42 * yum(.18, .34, hava.t / hava.sure) * (1 - yum(.66, .82, hava.t / hava.sure)) : 1; dt *= yavas; { const n = Math.max(1, Math.round(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { fizik(h); nesneler(h); } }      // kareyi eşit böler: artan zamanı sonraki kareye bırakmak titretiyordu
   const q = rampa; if (q && q.Q) { if (soru.kapali) { q.Q = null; q.g.goster(null); kartKapat(); kapat.goster(false); } else if (!q.soruldu && q.d - d < 82 && !hava && durum === 'surus') sor(q); }
   if (!hava && v > 4 && Math.random() < dt * v * .9) { const t = tek[2 + tam(0, 1)]; if (t.c > -.1) toz(x + t.x, t.h + .1, -d + DIN + .6, 1, .8, 2.4, 3); }
   if (nit || (hava && hava.iyi && hava.t < .5) || (q && q.sec >= 0 && q.iyi && !hava)) alevAt(Math.random() < dt * 90 ? 2 : 1);
