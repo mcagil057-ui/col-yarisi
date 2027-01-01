@@ -7,7 +7,7 @@ Küçük çocuklar için uçan motor yarışı: arada çıkan toplama ve çıkar
 - **Çöl Yarışı**: çölde uçan motor yarışı.
 - **Gökyüzü Jeti** (`jet.html`): gün batımında kanyon, orman, şehir, deniz ve fırtına bulutlarının içinden jet uçuşu. Parmağını kaydır, jet aynı yöne gider; önüne gelen robotları kendisi vurur, sorular bilinince füzeler fırlar. Sağ alttaki alev düğmesi nitrodur: birkaç saniye hızlandırır, sonra yeniden dolar.
 
-Sağ üstteki çarpı iki kez sorar: oyundayken ana menüye döner, menüdeyken oyunu kapatır.
+Ana menünün ve soru ekranının sağ üstündeki işaret soruları kapatır (iki kez sorar); ana menüden tek dokunuşla geri açılır.
 
 Oyna: https://mcagil057-ui.github.io/col-yarisi/
 

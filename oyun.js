@@ -129,7 +129,7 @@ function ciz(dt) {
 }
 
 /* ---------- akış ---------- */
-const goster = (...a) => { ['#menu', '#ust', '#geri', '#soru', '#son'].forEach(s => $(s).hidden = !a.includes(s)); kapat.goster(!a.includes('#geri')); };
+const goster = (...a) => { ['#menu', '#ust', '#geri', '#soru', '#son'].forEach(s => $(s).hidden = !a.includes(s)); kapat.goster(a.includes('#menu')); };
 function noktalar() { $('#yol').innerHTML = ''; [...rakip, ben].forEach(m => { const e = document.createElement('i'); e.style.background = m.m.renk; if (m.ben) e.className = 'ben'; $('#yol').append(e); m.nokta = e; }); }
 function hazirla() { durum = 'menu'; kur(); noktalar(); }
 async function basla() {
@@ -138,14 +138,13 @@ async function basla() {
   goster('#ust'); durum = 'yaris'; fx.turbo();
 }
 function bitir() {
-  durum = 'bitis'; kapat.goster(false); const yer = bitenler.indexOf(ben) + 1; solucanBit(); const s = sirala();
+  durum = 'bitis'; const yer = bitenler.indexOf(ben) + 1; solucanBit(); const s = sirala();
   $('#kur').textContent = yer + '.'; const yl = Math.round(soru.ilkte);
-  $('#yildiz').innerHTML = yildizlar(AYAR.duraklar.length, yl);
+  $('#yildiz').hidden = soru.kapali; $('#yildiz').innerHTML = yildizlar(AYAR.duraklar.length, yl);
   $('#kursu').innerHTML = s.map((m, i) => `<div class="${m.ben ? 'ben' : ''}" style="height:${100 - i * 14}%;background:${m.m.renk};animation-delay:${.9 - i * .15}s;${/f1ece0|ffb81f/.test(m.m.renk) ? 'color:#3b2418' : ''}">${i + 1}</div>`).join('');
-  fx.dogru(); setTimeout(() => { if (durum === 'bitis') { goster('#son'); de(yl >= 4 ? 'ovgu3' : 'ovgu5'); } }, 1300);
+  fx.dogru(); setTimeout(() => { if (durum === 'bitis') { goster('#son'); de(yl >= 4 || soru.kapali ? 'ovgu3' : 'ovgu5'); } }, 1300);
 }
 $('#basla').onclick = $('#yine').onclick = basla;
-kapat.menude = () => durum === 'menu'; kapat.menuye = () => { hazirla(); goster('#menu'); };
 $('#renk').innerHTML = RENK.map((r, i) => `<button class="kutu" style="background:${r}" aria-label="${['Turuncu', 'Mavi', 'Sarı', 'Yeşil', 'Mor', 'Beyaz'][i]}"></button>`).join('');
 const renkSec = i => { secili = i; [...$('#renk').children].forEach((b, k) => { b.classList.toggle('sec', k === i); b.setAttribute('aria-pressed', k === i); }); try { localStorage.setItem('col-yarisi-renk', i); } catch (e) {} hazirla(); };
 [...$('#renk').children].forEach((b, i) => b.onclick = () => { sesAc(); renkSec(i); });
@@ -162,7 +161,7 @@ function boyut() { const r = sahne.getBoundingClientRect(); grBoyut(r.width, r.h
 let onceki = 0, cz;
 function dongu(t) {
   requestAnimationFrame(dongu); const ms = t - onceki, dt = Math.min(.05, ms / 1000 || .016); onceki = t;
-  if (document.hidden || kapat.uyku) return; if (durum !== 'geri') hizOlc(ms);
+  if (document.hidden) return; if (durum !== 'geri') hizOlc(ms);
   const y = (tus.ArrowRight || tus.d ? 1 : 0) - (tus.ArrowLeft || tus.a ? 1 : 0); if (y && durum === 'yaris' && !kapat.acik) hedefX = sinir(hedefX + y * 16 * dt, -W, W);
   if (!kapat.acik) adim(dt); cz = ciz(kapat.acik ? 0 : dt);
 }
@@ -170,6 +169,6 @@ yukle($('#c'), o => $('#dolu').style.width = o * 100 + '%').then(() => {
   motorlar = RENK.map(motorYap); yakin = new Solucan(2.15, 44); uzak = new Solucan(3.3, 52);
   beyaz = new T.Mesh(new T.ConeGeometry(.34, .55, 4), new T.MeshBasicMaterial({ color: new T.Color(1.6, 1.6, 1.5) })); beyaz.geometry.rotateX(Math.PI); S.add(beyaz);   // çocuğun motorunu gösteren işaret
   boyut(); addEventListener('resize', boyut); renkSec(secili); $('#yukle').hidden = true; goster('#menu'); sesYukle(); requestAnimationFrame(dongu);
-  if (location.search.includes('dene')) window.DENE = { hizOlc, yuk, motorlar, kalite, AYARG, T, K, adim, ciz, bilgi: () => ({ durum, d: ben.d, x: ben.x, v: ben.v, Q: soru.Q, ilkte: soru.ilkte, sol, sira: sirala().indexOf(ben) + 1, kilit: soru.kilit, cizim: cz, kalite }), git: x => hedefX = x, engeller: () => engeller, soruSec, solucanCikar, yakin };
+  if (location.search.includes('dene')) window.DENE = { soru, hizOlc, yuk, motorlar, kalite, AYARG, T, K, adim, ciz, bilgi: () => ({ durum, d: ben.d, x: ben.x, v: ben.v, Q: soru.Q, ilkte: soru.ilkte, sol, sira: sirala().indexOf(ben) + 1, kilit: soru.kilit, cizim: cz, kalite }), git: x => hedefX = x, engeller: () => engeller, soruSec, solucanCikar, yakin };
 }).catch(e => { console.error(e); $('#yukle').hidden = true; $('#hata').hidden = false; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

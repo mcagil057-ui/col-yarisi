@@ -51,7 +51,7 @@ export const fx = {
 };
 
 /* ---------- soru ekranı: doğru cevap gelmeden kapanmaz ---------- */
-export const soru = { ilkte: 0, durakNo: 0, sayi: 2, enBuyuk: 10, acik: false, get Q() { return Q; }, get kilit() { return kilit; } };
+export const soru = { kapali: false, ilkte: 0, durakNo: 0, sayi: 2, enBuyuk: 10, acik: false, get Q() { return Q; }, get kilit() { return kilit; } };
 let sorulan = [], tekrarSor = [], bitince = null;
 export function soruSec() {
   if (!kacinci && tekrarSor.length && Math.random() < .6) return tekrarSor.shift();                   // zorlandığı soru geri gelir
@@ -64,7 +64,8 @@ export function soruSec() {
   sorulan.push(q.k); if (sorulan.length > 14) sorulan.shift(); return q;
 }
 let kacinci = 0, Q = null, kilit = false, no = 0;
-export function soruAc(bitti) { bitince = bitti; soru.acik = true; kacinci = 0; fx.dur(); $('#soru').hidden = false; soruGoster(); }
+const soruBitti = () => { $('#soru').hidden = true; Q = null; soru.acik = false; kapat.goster(false); bitince(); };
+export function soruAc(bitti) { if (soru.kapali) return bitti(); bitince = bitti; kapat.goster(true); soru.acik = true; kacinci = 0; fx.dur(); $('#soru').hidden = false; soruGoster(); }
 export const oku = () => de('n' + Q.a, Q.i === '+' ? 'arti' : 'eksi', 'n' + Q.b, 'kaceder');
 function soruGoster() {
   Q = { ...soruSec(), yanlis: 0 }; kilit = false; const p = $('#soru>div'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = '';
@@ -84,7 +85,7 @@ async function cevapla(b) {
     b.classList.add('dog'); const so = $('#islem .so'); so.textContent = q.c; so.classList.add('tm'); fx.dogru();
     if (!q.yanlis) soru.ilkte += 1 / soru.sayi; else { soru.ilkte += .35 / soru.sayi; tekrarSor.push({ a: q.a, b: q.b, i: q.i, c: q.c, k: q.k }); }
     await Promise.race([de(q.yanlis > 1 ? 'ovgu5' : 'ovgu' + tam(2, 4)), bekle(2600)]); await bekle(150); await kapat.bekle(); if (!soru.acik || Q !== q) return;
-    if (++kacinci < soru.sayi) soruGoster(); else { $('#soru').hidden = true; Q = null; soru.acik = false; bitince(); }
+    if (++kacinci < soru.sayi) soruGoster(); else soruBitti();
   } else {                                     // yanlışta ceza yok: kutuları birlikte say, sonra yeniden dene
     q.yanlis++; b.classList.add('yan', 'sal'); fx.yanlis(); await de('olsun'); await kapat.bekle();
     no = 0; const kt = [...document.querySelectorAll('button.kt')]; kt.forEach(k => k.textContent = '');
@@ -99,22 +100,21 @@ export const yildizlar = (n, dolu) => [...Array(n)].map((_, i) => `<svg class="$
 for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (document.hidden) { sus(); ac && ac.suspend(); } else { ac && ac.resume(); if (soru.acik && !kilit && !kapat.acik) oku(); } });
 
-/* ---------- sağ üstteki kapatma işareti: iki kez sorar. Oyundayken ana menüye döner, ana menüdeyken oyunu kapatır ---------- */
-const IKON = { carpi: '<path d="M5 5l14 14M19 5L5 19" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/>', tik: '<path d="M4 13l5.500 5.500L20 6" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>', oyna: '<path d="M6 3l15 9-15 9z" fill="currentColor"/>' }, ikon = a => `<svg viewBox="0 0 24 24">${IKON[a]}</svg>`;
-$('#sahne').insertAdjacentHTML('beforeend', `<button id="kapa" class="kutu" aria-label="Kapat" hidden>${ikon('carpi')}</button>
-  <section id="emin" role="alertdialog" aria-labelledby="eminYazi" hidden><div><p id="eminYazi"></p><div id="eminDug"><button id="evet" class="kutu">${ikon('tik')}<span>Evet</span></button><button id="hayir" class="kutu">${ikon('carpi')}<span>Hayır</span></button></div></div></section>
-  <button id="uyku" aria-label="Oyun kapandı, yeniden açmak için dokun" hidden>${ikon('oyna')}<b>Oyun kapandı</b><span>Yeniden açmak için dokun</span></button>`);
+/* ---------- sağ üstteki işaret: toplama-çıkarma sorularını kapatır. İki kez sorar, seçim cihazda kalır; ana menüden tek dokunuşla geri açılır ---------- */
+const ikon = a => `<svg viewBox="0 0 24 24"><path d="${a}" fill="none" stroke="currentColor" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>`, CARPI = 'M5 5l14 14M19 5L5 19', TIK = 'M4 13l5.500 5.500L20 6';
+$('#sahne').insertAdjacentHTML('beforeend', `<button id="kapa" class="kutu" hidden><b>1+2</b>${ikon(CARPI)}</button>
+  <section id="emin" role="alertdialog" aria-labelledby="eminYazi" hidden><div><p id="eminYazi"></p><div id="eminDug"><button id="evet" class="kutu">${ikon(TIK)}<span>Evet</span></button><button id="hayir" class="kutu">${ikon(CARPI)}<span>Hayır</span></button></div></div></section>`);
 export const kapat = {
-  acik: false, uyku: false, menude: () => true, menuye() {}, goster(v) { $('#kapa').hidden = !v; },
+  acik: false, goster(v) { $('#kapa').hidden = !v; $('#sahne').classList.toggle('isaretli', v); },
   async bekle() { while (kapat.acik) await bekle(80); },
 };
+function soruKapali(v, yaz = true) { soru.kapali = v; $('#kapa').classList.toggle('kapali', v); $('#kapa').setAttribute('aria-label', v ? 'Soruları aç' : 'Soruları kapat'); if (yaz) try { localStorage.setItem('col-yarisi-soru', v ? 'kapali' : 'acik'); } catch (e) {} }
+{ let k = false; try { k = localStorage.getItem('col-yarisi-soru') === 'kapali'; } catch (e) {} soruKapali(k, false); }
 let kacKez = 0;
-const sorEmin = n => { kacKez = n; $('#eminYazi').textContent = n === 1 ? 'Kapatayım mı?' : 'Emin misin?'; $('#eminDug').classList.toggle('ters', n === 2); const p = $('#emin>div'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; fx.dur(); };
-$('#kapa').onclick = () => { if (kapat.acik) return; kapat.acik = true; sus(); $('#emin').hidden = false; sorEmin(1); };
+const sorEmin = n => { kacKez = n; $('#eminYazi').textContent = n === 1 ? 'Soruları kapatayım mı?' : 'Emin misin?'; $('#eminDug').classList.toggle('ters', n === 2); const p = $('#emin>div'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = ''; fx.dur(); };
+$('#kapa').onclick = () => { if (kapat.acik) return; sesAc(); if (soru.kapali) { soruKapali(false); fx.dogru(); return; } kapat.acik = true; sus(); $('#emin').hidden = false; sorEmin(1); };
 $('#hayir').onclick = () => { $('#emin').hidden = true; kapat.acik = false; if (soru.acik && !kilit) oku(); };
 $('#evet').onclick = () => {
-  if (kacKez === 1) return sorEmin(2); $('#emin').hidden = true; sus();
-  if (!kapat.menude()) { soru.acik = false; Q = null; kilit = false; $('#soru').hidden = true; kapat.menuye(); kapat.acik = false; return; }
-  kapat.uyku = true; $('#uyku').hidden = false; ac && ac.suspend(); window.close();      // tarayıcı kapatmaya izin vermezse oyun durur, bu ekran kalır
+  if (kacKez === 1) return sorEmin(2); $('#emin').hidden = true; sus(); soruKapali(true); kapat.acik = false;
+  if (soru.acik) { kilit = false; soruBitti(); }                          // açık soru da kapanır, oyun sürer
 };
-$('#uyku').onclick = () => { $('#uyku').hidden = true; kapat.uyku = kapat.acik = false; ac && ac.resume(); };

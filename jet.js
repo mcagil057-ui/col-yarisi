@@ -10,6 +10,7 @@ const AYAR = {
   soruSayisi: 2,                               // her durakta kaç soru sorulur
   enBuyuk: 10,                                 // sayılar ve sonuçlar en fazla kaç
   hiz: 88, turbo: 135, nitro: 175,             // hızlar; rotanın uzunluğu jet-dunya.js içindeki EK satırında
+  nisanX: 14, nisanY: 12, menzil: 310,         // otomatik nişan: robot en çok kaç metre yanda, yukarıda ve ileride vurulur
   nitroSure: 2.8, nitroDol: 7,                 // nitro kaç saniye sürer, kaç saniyede yeniden dolar
 };
 const RENK = ['#e0401c', '#1f6feb', '#ffb81f', '#1f9d55', '#9a45cc', '#f1ece0'], XS = 17, YA = -8, YU = 13;
@@ -54,8 +55,8 @@ function adim(dt) {
   const ses = turbo > .25 && v > 104 ? 1 : 0; if (ses && buhar < .05) bip(60, 28, .9, 'sawtooth', .14); buhar += (ses * (.8 + .2 * Math.sin(zaman * 23)) - buhar) * Math.min(1, dt * (ses ? 6 : 2.5));
   yer(d, x, y, jet.g.position); const jp = jet.g.position; if (pl(d) > 3750 && pl(d) < 4560 && jp.y < 15 && Math.random() < dt * 50) parca(jp.x + rast(-3, 3), .6, jp.z + 12, { vx: rast(-7, 7), vy: rast(4, 11), b: rast(.8, 1.5), bu: 3, s: rast(.6, 1.1), r: [.62, .60, .62], al: .42, kal: -9 });
   if (durum === 'ucus') {
-    atis -= dt; const he = hedefler.find(h => h.can && h.d > d + 24 && h.d < d + 250 && Math.abs(h.x - x) < 4.6 && Math.abs(h.y - y) < 5.2);
-    if (he && atis <= 0) { atis = .085; for (const s of [-1, 1]) mermiler.push({ p: V(s * 1.9, .2, -6).applyQuaternion(jet.g.quaternion).add(jp), h: he, t: 0 }); bip(520, 130, .07, 'square', .028); parca(jp.x, jp.y, jp.z - 8, { b: 1.4, bu: .6, s: .06, k: 1, r: [6, 3.6, 1.2], kal: 0, vz: -v }); }
+    atis -= dt; const yolda = h => mermiler.reduce((n, m) => n + (m.h === h), 0), he = atis <= 0 && hedefler.find(h => h.can && h.d > d + 14 && h.d < d + AYAR.menzil && Math.abs(h.x - x) < AYAR.nisanX && Math.abs(h.y - y) < AYAR.nisanY && yolda(h) < 6);   // mermisi yolda olanı bırakır, sıradakine geçer
+    if (he) { atis = .085; for (const s of [-1, 1]) mermiler.push({ p: V(s * 1.9, .2, -6).applyQuaternion(jet.g.quaternion).add(jp), h: he, t: 0 }); bip(520, 130, .07, 'square', .028); parca(jp.x, jp.y, jp.z - 8, { b: 1.4, bu: .6, s: .06, k: 1, r: [6, 3.6, 1.2], kal: 0, vz: -v }); }
     for (const h of halkalar) if (!h.al && Math.abs(h.d - d) < 5 && Math.hypot(h.x - x, h.y - y) < 6) { h.al = 1; turbo = Math.max(turbo, .9); yakit = Math.min(1, yakit + .35); [660, 880, 1320].forEach((f, i) => bip(f, f, .14, 'triangle', .1, i * .06)); const p = yer(h.d, h.x, h.y); for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; parca(p.x + Math.cos(a) * 5, p.y + Math.sin(a) * 5, p.z, { vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, vz: -v * .8, b: .5, bu: .3, s: .7, k: 1, r: [7, 4, .8], kal: 0 }); } }
     for (const h of hedefler) if (h.can && Math.abs(h.d - d) < 5 && Math.hypot(h.x - x, h.y - y) < 4) { vur(h); sars = .5; fx.carp(); }
     if (durakNo < AYAR.duraklar.length && d > AYAR.duraklar[durakNo] * YOL) { soru.durakNo = ++durakNo; durum = 'soru'; soruAc(() => { durum = 'ucus'; turbo = 2.6; fx.turbo(); salvo(); }); }
@@ -86,15 +87,14 @@ function ciz(dt) {
 }
 
 /* ---------- akış ---------- */
-const goster = (...a) => { ['#menu', '#ust', '#geri', '#soru', '#son'].forEach(s => $(s).hidden = !a.includes(s)); $('#nitro').hidden = a.length !== 1 || a[0] !== '#ust'; kapat.goster(!a.includes('#geri')); }; const nokta = document.createElement('i'); nokta.className = 'ben'; $('#yol').append(nokta);
+const goster = (...a) => { ['#menu', '#ust', '#geri', '#soru', '#son'].forEach(s => $(s).hidden = !a.includes(s)); $('#nitro').hidden = a.length !== 1 || a[0] !== '#ust'; kapat.goster(a.includes('#menu')); }; const nokta = document.createElement('i'); nokta.className = 'ben'; $('#yol').append(nokta);
 async function basla() {
   if (durum === 'geri') return; sesAc(520); sus(); kur(); durum = 'geri'; kx = ky = 0; $('#sira').textContent = 0; nokta.style.background = RENK[secili]; nokta.style.left = 0; goster('#ust', '#geri');
   for (const n of [3, 2, 1]) { const g = $('#geri'); g.textContent = n; g.classList.remove('pat'); g.offsetWidth; g.classList.add('pat'); await Promise.all([Promise.race([de('n' + n), bekle(1300)]), bekle(850)]); }
   goster('#ust'); durum = 'ucus'; v = 60; turbo = 1.6; fx.turbo();
 }
-function bitir() { durum = 'bitis'; bitZ = 0; nit = 0; $('#nitro').hidden = true; kapat.goster(false); const yl = Math.round(soru.ilkte); $('#kur').textContent = vurulan; $('#yildiz').innerHTML = yildizlar(AYAR.duraklar.length, yl); fx.dogru(); setTimeout(() => { if (durum === 'bitis') { goster('#son'); de(yl >= 4 ? 'ovgu3' : 'ovgu5'); } }, 1500); }
+function bitir() { durum = 'bitis'; bitZ = 0; nit = 0; $('#nitro').hidden = true; const yl = Math.round(soru.ilkte); $('#kur').textContent = vurulan; $('#yildiz').hidden = soru.kapali; $('#yildiz').innerHTML = yildizlar(AYAR.duraklar.length, yl); fx.dogru(); setTimeout(() => { if (durum === 'bitis') { goster('#son'); de(yl >= 4 || soru.kapali ? 'ovgu3' : 'ovgu5'); } }, 1500); }
 $('#basla').onclick = $('#yine').onclick = basla;
-kapat.menude = () => durum === 'menu'; kapat.menuye = () => { kur(); durum = 'menu'; goster('#menu'); };
 function nitroBas() { if (durum !== 'ucus' || kapat.acik || nit || yakit < 1) return; nit = AYAR.nitroSure; turbo = Math.max(turbo, nit); yakit = 0; sars = .35; fx.turbo(); bip(90, 420, 1.1, 'sawtooth', .10); }
 $('#nitro').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); nitroBas(); });
 $('#renk').innerHTML = RENK.map((r, i) => `<button class="kutu" style="background:${r}" aria-label="${['Turuncu', 'Mavi', 'Sarı', 'Yeşil', 'Mor', 'Beyaz'][i]}"></button>`).join('');
@@ -111,12 +111,12 @@ const tus = {}; addEventListener('keydown', e => { tus[e.key] = 1; }); addEventL
 function boyut() { const r = sahne.getBoundingClientRect(); grBoyut(r.width, r.height); }
 let onceki = 0, cz;
 function dongu(t) {
-  requestAnimationFrame(dongu); const ms = t - onceki, dt = Math.min(.05, ms / 1000 || .016); onceki = t; if (document.hidden || kapat.uyku) return; if (durum !== 'geri' && !window.DENE?.dur) hizOlc(ms);
+  requestAnimationFrame(dongu); const ms = t - onceki, dt = Math.min(.05, ms / 1000 || .016); onceki = t; if (document.hidden) return; if (durum !== 'geri' && !window.DENE?.dur) hizOlc(ms);
   if (durum === 'ucus' && !kapat.acik) { const a = (tus.ArrowRight || tus.d ? 1 : 0) - (tus.ArrowLeft || tus.a ? 1 : 0), b = (tus.ArrowUp || tus.w ? 1 : 0) - (tus.ArrowDown || tus.s ? 1 : 0); hx = sinir(hx + a * 42 * dt, -XS, XS); hy = sinir(hy + b * 34 * dt, YA, YU); }
   cz = ciz(kapat.acik ? 0 : adim(dt));
 }
 yukle($('#c'), o => $('#dolu').style.width = o * 100 + '%').then(b => {
   nesneKur(); jet = jetYap(RENK[secili]); kur(); boyut(); addEventListener('resize', boyut); renkSec(secili); $('#yukle').hidden = true; goster('#menu'); sesYukle(); requestAnimationFrame(dongu);
-  if (location.search.includes('dene')) window.DENE = { simsek: (a, b) => { sim = a; simD = d + b; }, T, K, S, R, AC, kalite, hizOlc, patla, salvo, adim, ciz, parca, jet, agac: b.agac, git: (a, c) => { hx = a; hy = c; }, koy: (D, o = {}) => { d = D; v = o.v ?? AYAR.hiz; x = hx = o.x ?? 0; y = hy = o.y ?? 0; kx = x * .7; ky = y * .66; buhar = o.buhar ?? 0; turbo = o.turbo ?? 0; nit = o.nit ?? 0; yakit = o.yakit ?? 1; sim = o.sim ?? 0; simD = D + 250; durum = 'ucus'; durakNo = AYAR.duraklar.filter(s => s * YOL <= D).length; goster('#ust'); }, hedefler: () => hedefler, bilgi: () => ({ durum, d, x, y, v, hx, hy, kx, nit, yakit, kapat: kapat.acik, uyku: kapat.uyku, YOL, vurulan, Q: soru.Q, kilit: soru.kilit, ilkte: soru.ilkte, cizim: cz, kalite }) };
+  if (location.search.includes('dene')) window.DENE = { simsek: (a, b) => { sim = a; simD = d + b; }, T, K, S, R, AC, kalite, hizOlc, patla, salvo, adim, ciz, parca, jet, agac: b.agac, git: (a, c) => { hx = a; hy = c; }, koy: (D, o = {}) => { d = D; v = o.v ?? AYAR.hiz; x = hx = o.x ?? 0; y = hy = o.y ?? 0; kx = x * .7; ky = y * .66; buhar = o.buhar ?? 0; turbo = o.turbo ?? 0; nit = o.nit ?? 0; yakit = o.yakit ?? 1; sim = o.sim ?? 0; simD = D + 250; durum = 'ucus'; durakNo = AYAR.duraklar.filter(s => s * YOL <= D).length; goster('#ust'); }, AYAR, soru, kur, hedefler: () => hedefler, bilgi: () => ({ durum, d, x, y, v, hx, hy, kx, nit, yakit, kapat: kapat.acik, kapali: soru.kapali, YOL, vurulan, Q: soru.Q, kilit: soru.kilit, ilkte: soru.ilkte, cizim: cz, kalite }) };
 }).catch(e => { console.error(e); $('#yukle').hidden = true; $('#hata').hidden = false; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
