@@ -31,7 +31,10 @@ export function yer(x, d) {
   }
   if (ko > 0 && os < 1) h += ko * (1 - os) * (-5 + 7.5 * yum(13, 25 + 8 * gur(d * .02, 3), a) + yum(20, 80, a) * 13 * fbm(x * .02, d * .02, 4) + yum(70, 400, a) * (30 + 120 * sirt(x * .0042, d * .0042 + 7, 5)));
   if (os > 0 && sd < 1) h += os * (1 - sd) * (a < 27 ? -6 : 2.4);
-  if (sd > 0) h += sd * (-16 + yum(75, 190, a) * Math.max(0, sirt(x * .0068 + 1.3, d * .0068 + 4, 6) - .50) * 250 * (1 - yum(4900, 5200, e)));
+  if (sd > 0) {                                // deniz: kıyısı uçurum, tepesi yarık yarık adalar
+    const m = Math.max(0, sirt(x * .0068 + 1.3, d * .0068 + 4, 6) - .50) * yum(75, 190, a) * (1 - yum(4900, 5200, e)), k = yum(.0, .05, m), n = fbm(x * .021, d * .021, 3);
+    h += sd * (-16 + k * (20 + 16 * n) + 150 * Math.pow(m, .9) * (.75 + .5 * n) + k * 34 * (sirt(x * .031 + 2, d * .031, 5) - .42) + k * 9 * (sirt(x * .11, d * .11 + 5, 3) - .4));
+  }
   return h;
 }
 
@@ -68,7 +71,7 @@ export function araziYap(S) {
   };
   const dilim = [];
   for (let d0 = -240; d0 < YOL + 1000; d0 += DIL) {
-    const e0 = pl(d0); if (e0 > 5160) break; const ad = e0 < 1320 ? 2.9 : e0 < 2400 ? 6 : pl(d0 + DIL) < 3600 ? 30 : e0 < 3720 ? 8 : 7, n = Math.round(DIL / ad) + 1, st = DIL / (n - 1), sat = n + 2, h = new Float32Array(sat * w), p = new Float32Array(n * w * 3), nr = new Float32Array(n * w * 3), id = [];
+    const e0 = pl(d0); if (e0 > 5160) break; const ad = e0 < 1320 ? 2.9 : e0 < 2400 ? 6 : pl(d0 + DIL) < 3600 ? 30 : e0 < 3720 ? 6 : 4, n = Math.round(DIL / ad) + 1, st = DIL / (n - 1), sat = n + 2, h = new Float32Array(sat * w), p = new Float32Array(n * w * 3), nr = new Float32Array(n * w * 3), id = [];
     for (let j = 0; j < sat; j++) { const d = d0 + (j - 1) * st, c = cx(d); for (let i = 0; i < w; i++) h[j * w + i] = yer(c + xs[i], d); }
     let ust = -99; for (let j = 0; j < n; j++) { const d = d0 + j * st, c = cx(d), cc = (cx(d + st) - cx(d - st)) / (2 * st); for (let i = 0; i < w; i++) { const q = (j * w + i) * 3, k = (j + 1) * w + i, a = Math.max(0, i - 1), b = Math.min(w - 1, i + 1), hx = (h[k - i + b] - h[k - i + a]) / (xs[b] - xs[a]), hd = (h[k + w] - h[k - w]) / (2 * st) - hx * cc, l = 1 / Math.hypot(hx, 1, hd); p[q] = c + xs[i]; p[q + 1] = h[k]; p[q + 2] = -d; nr[q] = -hx * l; nr[q + 1] = l; nr[q + 2] = hd * l; ust = Math.max(ust, h[k]); } }
     if (ust < -1) continue;

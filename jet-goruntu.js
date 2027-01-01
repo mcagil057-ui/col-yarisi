@@ -105,10 +105,10 @@ function bulutKur() {
       float a=0., b=sah; if(y.y>.0005){ a=max(0.,(135.-uKp.y)/y.y); b=min(b,(520.-uKp.y)/y.y); } else if(y.y<-.0005){ a=max(0.,(520.-uKp.y)/y.y); b=min(b,(135.-uKp.y)/y.y); }
       if(b<=a){ gl_FragColor=vec4(0.,0.,0.,1.); return; }
       float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))), c=dot(y,uG), faz=min(mix(hg(c,.62),hg(c,-.12),.5)*1.15+.03,.40); vec3 ufk=min(gok(normalize(vec3(y.x,.16,y.z))),vec3(1.3)), zen=gok(vec3(0.,1.,0.)); vec3 L=vec3(0.); float Tr=1., t=a, mt=0., mw=0.;
-      float ad=(b-a)/uAdim, ilk=max(5.,a*.018), or=pow(max(1.0001,(b-a)/(ilk*uAdim)),1.); t+=min(ilk,ad)*j;
-      for(int i=0;i<72;i++){ if(float(i)>=uAdim||t>b||Tr<.02) break; float q=(float(i)+1.)/uAdim; float dt=min(ad,ilk)+max(0.,ad-ilk)*q*q*3.; dt=min(dt,b-t+1.); vec3 p=uKp+y*t; float s=yog(p,true); s=max(0.,s-(1.-smoothstep(.0,.040,1.-c))*.25*smoothstep(150.,420.,t));
+      float ad=(b-a)/uAdim, ilk=max(5.,a*.018), or=1.;
+      for(int i=0;i<72;i++){ if(float(i)>=uAdim||t>b||Tr<.02) break; float q=(float(i)+1.)/uAdim; float dt=min(ad,ilk)+max(0.,ad-ilk)*q*q*3.; dt=min(dt,b-t+1.); vec3 p=uKp+y*(t+dt*j); float s=yog(p,true); s=max(0.,s-((1.-smoothstep(.0,.040,1.-c))*.25+(1.-smoothstep(.0010,.0075,1.-c))*.75)*smoothstep(150.,420.,t));      // güneşin önü açık kalır
         if(s>.004){ float od=0., sl=9.; vec3 r=p; for(int k=0;k<4;k++){ r+=uG*sl; od+=yog(r,false)*sl; sl*=1.9; } od*=.052; float f=firt(-p.z), ok=od*(1.+2.2*f), isk=exp(-ok)*mix(1.,1.15,f)+.30*exp(-ok*.30)+mix(.10,.035,f)*exp(-ok*.07), pud=1.-.65*exp(-s*9.), hh=clamp((p.y-150.)/300.,0.,1.);
-          vec3 cv=mix(ufk*mix(.30,.14,f)+vec3(.030,.024,.045)*(1.+2.*f),zen*.9+vec3(.05,.045,.09)*(1.+f),hh)*mix(1.,.30,f*(1.-.6*hh))*mix(.55,1.,hh); vec3 I=vec3(1.,mix(.47,.36,f),mix(.24,.15,f))*mix(17.,13.,f)*isk*faz*pud+cv; I+=vec3(.55,.65,1.)*uSimsek*5.*exp(-length(p-vec3(uYol.x+90.,210.,-uYol.w))*.011);
+          vec3 cv=mix(ufk*mix(.30,.14,f)+vec3(.030,.024,.045)*(1.+2.*f),zen*.9+vec3(.05,.045,.09)*(1.+f)+vec3(-.005,.02,.10)*f,hh)*mix(1.,.30,f*(1.-.6*hh))*mix(.55,1.,hh); vec3 I=vec3(1.,mix(.47,.36,f),mix(.24,.15,f))*mix(17.,13.,f)*isk*faz*pud+cv; I+=vec3(.55,.65,1.)*uSimsek*5.*exp(-length(p-vec3(uYol.x+90.,210.,-uYol.w))*.011);
           float si=s*mix(.060,.085,firt(-p.z)), tr=exp(-si*dt); L+=Tr*I*(1.-tr); mt+=t*Tr*(1.-tr); mw+=Tr*(1.-tr); Tr*=tr; }
         t+=dt; }
       if(mw>.001){ float m=mt/mw; L=mix(L,hava(vec3(0.),y*m,vec2(uG.x,uG.z))*mw+L*(hava(vec3(1.),y*m,vec2(uG.x,uG.z))-hava(vec3(0.),y*m,vec2(uG.x,uG.z))),smoothstep(200.,900.,m)*(1.-.62*firt(uYol.z))); }
@@ -129,7 +129,7 @@ function dumanKur() {
     fragmentShader: DER + GOK + HAVA + `uniform sampler2D uS; uniform vec3 uG; varying vec2 vU,vR; varying vec4 v2,v3; varying vec3 vW; varying float vz,vb;
       vec4 kare(float f){ float i=floor(f); vec2 h=vec2(mod(i,${ATL}.),${ATL - 1}.-floor(i/${ATL}.)); return texture2D(uS,(h+vU*.49+.5)/${ATL}.); }
       vec3 kor(float t){ return vec3(1.,.17,.018)*smoothstep(.05,.40,t)*1.1+vec3(1.,.36,.05)*smoothstep(.35,.8,t)*2.2+vec3(1.,.62,.22)*smoothstep(.85,1.25,t)*3.2; }
-      void main(){ vec2 e=gl_FragCoord.xy/vec2(textureSize(uD,0)); float yu=clamp((uz(e)-vz)/max(vb*.5,.3),0.,1.)*smoothstep(7.,34.,vz); if(yu<=0.) discard;
+      void main(){ vec2 e=gl_FragCoord.xy/vec2(textureSize(uD,0)); float yu=clamp((uz(e)-vz)/max(vb*.5,.3),0.,1.)*smoothstep(12.,62.,vz); if(yu<=0.) discard;
         if(v3.w>.5){ float r=length(vU); float a=smoothstep(1.,.0,r); gl_FragColor=vec4(v3.rgb*a*a*v2.x*yu,0.); return; }
         float f=clamp(v2.z,0.,1.)*${ATL * ATL - 1}.; vec4 k=mix(kare(floor(f)),kare(min(floor(f)+1.,${ATL * ATL - 1}.)),fract(f)); float a=k.g*v2.x*yu; if(a<.004) discard;
         float gs=max(0.,dot(normalize(vW),uG)); vec3 ort=gok(vec3(0.,.7,.7))*.55+gok(normalize(vec3(vW.x,.1,vW.z)))*.16; vec3 c=v3.rgb*(ort+vec3(1.,.50,.23)*(k.r*1.5+(1.-k.g)*gs*gs*2.6)); float s=v2.w*(.12+1.05*k.b)*smoothstep(0.,.5,k.g+.25); c+=kor(s)*(.35+.65*k.b);
@@ -138,7 +138,8 @@ function dumanKur() {
 /* o: yer, hız, boy, ömür, ısı (1 ateş, 0 duman), renk, kıvılcım */
 export function parca(x, y, z, o) { const p = dz[di]; di = (di + 1) % DN; Object.assign(p, { o: 1, x, y, z, vx: 0, vy: 0, vz: 0, b: 1, bu: 2.2, s: 1, isi: 0, r: [.20, .19, .19], k: 0, kal: 3, al: 1, don: rast(0, 6.28), dv: rast(-.6, .6), f0: rast(0, .18), surt: 1.6 }, o); return p; }
 export function patla(x, y, z, g = 1, vz = 0) {
-  for (let i = 0; i < 16 * Math.sqrt(g); i++) { const a = rast(0, 6.28), e = rast(-.6, 1), h = rast(3, 15) * g, c = Math.sqrt(1 - e * e); parca(x + Math.cos(a) * g, y + e * g, z + Math.sin(a) * g, { vx: Math.cos(a) * c * h, vy: e * h + 3, vz: Math.sin(a) * c * h + vz, b: rast(1.8, 3.4) * g, bu: rast(1.9, 2.8), s: rast(1.3, 2.6), isi: rast(.95, 1.35), r: [.060, .052, .050], kal: 5.5 }); }
+  const bl = yum(4350, 4800, pl(-z)), dr = [.060 + .30 * bl, .052 + .25 * bl, .050 + .25 * bl];      // bulutların içinde duman açık renkli
+  for (let i = 0; i < 16 * Math.sqrt(g); i++) { const a = rast(0, 6.28), e = rast(-.6, 1), h = rast(3, 15) * g, c = Math.sqrt(1 - e * e); parca(x + Math.cos(a) * g, y + e * g, z + Math.sin(a) * g, { vx: Math.cos(a) * c * h, vy: e * h + 3, vz: Math.sin(a) * c * h + vz, b: rast(1.8, 3.4) * g, bu: rast(1.9, 2.8), s: rast(1.3, 2.6), isi: rast(.95, 1.35), r: dr, al: 1 - .35 * bl, kal: 5.5 }); }
   for (let i = 0; i < 24; i++) { const a = rast(0, 6.28), h = rast(14, 46) * Math.sqrt(g); parca(x, y, z, { vx: Math.cos(a) * h, vy: rast(-10, 34), vz: Math.sin(a) * h + vz, b: rast(.25, .55), bu: .4, s: rast(.5, 1.5), k: 1, r: [9, 3.6, .9], kal: -22, surt: .8 }); }
   for (let i = 0; i < 5; i++) { const a = rast(0, 6.28), h = rast(12, 26); dz[di].o = 0; parca(x, y, z, { vx: Math.cos(a) * h, vy: rast(4, 24), vz: Math.sin(a) * h + vz, b: .5, bu: .6, s: 1.5, k: 1, r: [6, 2.2, .5], kal: -24, surt: .5, iz: 1 }); }
   parca(x, y, z, { b: 9 * g, bu: 1.3, s: .13, k: 1, r: [5, 2.6, 1.1], kal: 0, vz });
@@ -193,12 +194,13 @@ function sonKur() {
   P2.son = gecis(`uniform sampler2D uT,uB,uI,uM; uniform vec3 uIs; uniform float uMg,uOr,uFl; uniform vec2 uS;
     vec3 film(vec3 v){ v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v; v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.); }
     void main(){ vec2 m=vU-.5; vec2 k=m*dot(m,m)*.012*uMg; vec3 c=min(texture2D(uT,vU).rgb,vec3(40.)); c.r=min(texture2D(uT,vU+k).r,40.); c.b=min(texture2D(uT,vU-k).b,40.);
-      { float i=max(0.,texture2D(uI,vU).r-.035); vec2 q=(vU-uS)*vec2(uOr,1.); float a=atan(q.y,q.x), e=.5+.5*(sin(a*7.+uS.x*9.)*.45+sin(a*17.-uS.y*14.+1.)*.33+sin(a*31.+uS.x*21.)*.22); e=mix(.55,smoothstep(.30,.78,e)*2.1,smoothstep(.04,.16,length(q))); c*=1.-.28*smoothstep(.05,.5,i)*(1.-min(e,1.)); c+=i*i/(i+.08)*uIs*1.3*e; } c+=texture2D(uB,vU).rgb*.20; vec3 s=texture2D(uM,vU).rgb; float l=dot(s,vec3(.3,.5,.2)); c+=mix(s,l*vec3(.22,.50,1.35),.72)*1.15*uMg;
+      { float i=max(0.,texture2D(uI,vU).r-.035); vec2 q=(vU-uS)*vec2(uOr,1.); float a=atan(q.y,q.x), e=.5+.5*(sin(a*7.+uS.x*9.)*.45+sin(a*17.-uS.y*14.+1.)*.33+sin(a*31.+uS.x*21.)*.22); e=mix(.55,smoothstep(.30,.78,e)*2.1,smoothstep(.04,.16,length(q))); c*=1.-.14*smoothstep(.05,.5,i)*(1.-min(e,1.)); c+=i*i/(i+.08)*uIs*.50*e; } c+=texture2D(uB,vU).rgb*.20; vec3 s=texture2D(uM,vU).rgb; float l=dot(s,vec3(.3,.5,.2)); c+=mix(s,l*vec3(.22,.50,1.35),.72)*1.15*uMg;
       vec3 h=vec3(0.); for(int i=0;i<4;i++){ float f=i==0?-.55:i==1?-1.05:i==2?.45:-1.6, b=i==0?.045:i==1?.085:i==2?.03:.12; vec2 q=(vU-.5)-(uS-.5)*f; q.y/=uOr; float r=length(q*vec2(1.,.62)); h+=(smoothstep(b,b*.88,r)*.25+smoothstep(.014,.0,abs(r-b))*.5)*(i==1?vec3(.25,.5,1.):i==2?vec3(1.,.55,.25):vec3(.35,.8,.75)); } float go=uFl*clamp(texture2D(uI,clamp(uS,.01,.99)).r*1.6,0.,1.); vec2 z=abs(vU-uS); c+=h*go*.13*uMg+uMg*go*(vec3(.16,.42,1.25)*exp(-z.y*150.)*exp(-z.x*1.5)*1.5+vec3(.7,.85,1.2)*exp(-z.y*520.)*exp(-z.x*3.2)*2.2);
       c=film(c*.98); float y=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(y),c,1.12); c*=mix(vec3(.86,.95,1.20),vec3(1.),smoothstep(0.,.36,y)); c*=mix(vec3(1.),vec3(1.06,1.,.90),smoothstep(.4,.95,y)); c*=1.-dot(m,m)*.45; c=pow(max(c,0.),vec3(1./2.2)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/190.; gl_FragColor=vec4(c,1.); }`, { uT: null, uB: null, uI: null, uM: null, uIs: V(0, 0, 0), uMg: 1, uOr: .5625, uFl: 0, uS: new T.Vector2() });
 }
 export function boyut(w, h) {
-  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.updateProjectionMatrix();
+  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.zoom = Math.min(1, K.aspect * 16 / 9);      // uzun ekranda yanlar kırpılmaz, üstü ve altı açılır
+  K.updateProjectionMatrix();
   for (const t of [rA, rB, rC, rI, rI2, ...cicek, ...ser]) if (t) { t.depthTexture && t.depthTexture.dispose(); t.dispose(); }
   const y = (x, z, o = {}) => new T.WebGLRenderTarget(Math.max(1, Math.round(x)), Math.max(1, Math.round(z)), { type: T.HalfFloatType, depthBuffer: false, ...o });
   rA = new T.WebGLRenderTarget(X, Y, { type: T.HalfFloatType, samples: kalite.msaa, depthTexture: new T.DepthTexture(X, Y, T.UnsignedIntType) }); rB = y(X, Y, { depthBuffer: true }); const b = kalite.bulut * (pr > 1.3 ? 1.35 : 1); rC = y(X / b, Y / b); rI = y(X / 4, Y / 4); rI2 = y(X / 4, Y / 4); cicek = [1, 2, 3, 4, 5, 1, 2, 3, 4].map(n => y(X >> n, Y >> n)); ser = [y(X / 4, Y / 4), y(X / 4, Y / 4)];
@@ -206,18 +208,18 @@ export function boyut(w, h) {
 const gp = V(); let sonZ = 0;
 export function goruntu(dt, d, o) {
   U.uZ.value += dt; const t = U.uZ.value; dunya.forEach(f => f(d)); gunes(d, o.x, o.y); K.updateMatrixWorld(); dumanGuncel(dt); if (pl(d) > 2900 || t - sonZ > .05) { sonZ = t; dalgaGuncel(t); }
-  const h = Math.tan(K.fov * Math.PI / 360); uK.value.set(h * K.aspect, h, K.near, K.far); uD.value = rA.depthTexture; uT.value = rA.texture; uKam.value.copy(K.matrixWorld); uKp.value.copy(K.position); uDa.value = dT;
+  const h = Math.tan(K.fov * Math.PI / 360) / K.zoom; uK.value.set(h * K.aspect, h, K.near, K.far); uD.value = rA.depthTexture; uT.value = rA.texture; uKam.value.copy(K.matrixWorld); uKp.value.copy(K.position); uDa.value = dT;
   R.setRenderTarget(rA); R.render(S, K); const cz = { ...R.info.render }; R.shadowMap.autoUpdate = false;
   P2.kopya.uniforms.uT.value = rA.texture; gec(P2.kopya, rB); R.autoClear = false;
   if (AC.su) { su.position.set(Math.round(K.position.x / 3) * 3, 0, Math.round(K.position.z / 3) * 3); R.setRenderTarget(rB); R.clearDepth(); R.render(suS, K); }
-  if (AC.bulut) { bulM.uniforms.uAdim.value = kalite.adim; bulM.uniforms.uYol.value.set(o.yx, o.yy, d, o.simD || d); gec(bulM, rC); P2.bul.uniforms.uC.value = rC.texture; P2.bul.uniforms.uP.value.set(.75 / rC.width, .75 / rC.height); gec(P2.bul, rB); }
+  if (AC.bulut) { bulM.uniforms.uAdim.value = kalite.adim; bulM.uniforms.uYol.value.set(o.yx, o.yy, d, o.simD || d); gec(bulM, rC); P2.bul.uniforms.uC.value = rC.texture; P2.bul.uniforms.uP.value.set(1.2 / rC.width, 1.2 / rC.height); gec(P2.bul, rB); }
   R.setRenderTarget(rB); dAg.visible = !!AC.duman; R.render(P, K);
   gp.copy(K.position).addScaledVector(U.uG.value, 1000).project(K); const on = gp.z < 1, gx = gp.x * .5 + .5, gy = gp.y * .5 + .5, gor = on ? Math.max(0, 1 - Math.max(0, Math.max(Math.abs(gp.x), Math.abs(gp.y)) - .85) / .9) : 0, is = AC.isin && AC.bulut && gor > .01;
   if (is) { P2.mas.uniforms.uC.value = rC.texture; P2.mas.uniforms.uS.value.set(gx, gy); P2.mas.uniforms.uO.value = K.aspect; gec(P2.mas, rI); P2.rad.uniforms.uS.value.set(gx, gy); P2.rad.uniforms.uT.value = rI.texture; P2.rad.uniforms.uL.value = .94; gec(P2.rad, rI2); P2.rad.uniforms.uT.value = rI2.texture; P2.rad.uniforms.uL.value = .22; gec(P2.rad, rI); }
   const g = (m, s, q) => { m.uniforms.uT.value = s.texture; m.uniforms.uP.value.set(1 / s.width, 1 / s.height); gec(m, q); }; g(P2.esik, rB, cicek[0]); for (let i = 0; i < 4; i++) g(P2.in, cicek[i], cicek[i + 1]);
   let a = cicek[4]; for (let i = 3; i >= 0; i--) { P2.cik.uniforms.uU.value = cicek[i].texture; P2.cik.uniforms.uT.value = a.texture; P2.cik.uniforms.uP.value.set(.5 / a.width, .5 / a.height); gec(P2.cik, cicek[5 + i]); a = cicek[5 + i]; }
   if (AC.mercek) { let s = cicek[1]; [1, 4, 15, 40].forEach((p, i) => { P2.ser.uniforms.uT.value = s.texture; P2.ser.uniforms.uP.value = p / ser[0].width; P2.ser.uniforms.uE.value = i ? 0 : 1.6; gec(P2.ser, ser[i % 2]); s = ser[i % 2]; }); }
-  const u = P2.son.uniforms; u.uT.value = rB.texture; u.uB.value = a.texture; u.uI.value = rI.texture; u.uIs.value.set(1, .47, .19).multiplyScalar(is ? (1.15 + 1.7 * yum(4300, 4900, pl(d))) * gor : 0); u.uM.value = ser[1].texture; u.uMg.value = AC.mercek ? 1 : 0; u.uOr.value = K.aspect; u.uS.value.set(gx, gy); u.uFl.value = on && Math.abs(gp.x) < 1.05 && Math.abs(gp.y) < 1.05 ? 1 : 0;
+  const u = P2.son.uniforms; u.uT.value = rB.texture; u.uB.value = a.texture; u.uI.value = rI.texture; u.uIs.value.set(1, .47, .19).multiplyScalar(is ? (1.15 - .55 * yum(4300, 4900, pl(d))) * gor : 0); u.uM.value = ser[1].texture; u.uMg.value = AC.mercek ? 1 : 0; u.uOr.value = K.aspect; u.uS.value.set(gx, gy); u.uFl.value = on && Math.abs(gp.x) < 1.05 && Math.abs(gp.y) < 1.05 ? 1 : 0;
   gec(P2.son, null); R.autoClear = true; R.shadowMap.autoUpdate = true; return cz;
 }
 /* yavaş cihazda görüntü kademe kademe hafifler */

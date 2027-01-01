@@ -54,6 +54,7 @@ export const fx = {
 /* ---------- soru ekranı: doğru cevap gelmeden kapanmaz ---------- */
 export const soru = { kapali: false, ilkte: 0, durakNo: 0, sayi: 2, enBuyuk: 10, acik: false, get Q() { return Q; }, get kilit() { return kilit; } };
 let sorulan = [], tekrarSor = [], bitince = null;
+export const soruTekrar = q => { tekrarSor.push({ a: q.a, b: q.b, i: q.i, c: q.c, k: q.k }); };
 export function soruSec() {
   if (!kacinci && tekrarSor.length && Math.random() < .6) return tekrarSor.shift();                   // zorlandığı soru geri gelir
   const kolay = soru.ilkte < 1 && soru.durakNo <= 2 ? 5 : soru.enBuyuk; let q;

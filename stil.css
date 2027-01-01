@@ -2,13 +2,13 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:linear-gradient(#7c8f9c,#c9c3ae 34%,#a5623a 52%,#5a3320) fixed;font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif;color:var(--koyu);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#sahne{position:fixed;inset:0;margin:auto;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;overflow:hidden;container-type:inline-size;background:linear-gradient(#7c8f9c,#e3d8bb 40%,#a5623a 46%,#5a3320);touch-action:none}
+#sahne{position:fixed;inset:0;margin:auto;width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:100vh;height:min(100dvh,218vw);--ut:env(safe-area-inset-top,0px);--al:env(safe-area-inset-bottom,0px);overflow:hidden;container-type:inline-size;background:linear-gradient(#7c8f9c,#e3d8bb 40%,#a5623a 46%,#5a3320);touch-action:none}
 canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:1cqw solid #fff;outline-offset:.6cqw}
 .kutu{border-radius:2.4cqw;box-shadow:0 1.6cqw 0 rgba(59,36,24,.35)}
 
-#ust{position:absolute;left:4cqw;right:4cqw;top:4cqw;display:flex;gap:3cqw;align-items:center;pointer-events:none}
+#ust{position:absolute;left:4cqw;right:4cqw;top:calc(4cqw + var(--ut));display:flex;gap:3cqw;align-items:center;pointer-events:none}
 #sira{flex:none;width:17cqw;height:17cqw;display:grid;place-items:center;background:var(--krem);font-size:11cqw;font-weight:900}
 #yol{position:relative;flex:1;height:4.4cqw;background:rgba(59,36,24,.45);border-radius:1.4cqw}
 #yol i{position:absolute;top:50%;width:4.6cqw;height:4.6cqw;margin:-2.3cqw 0 0 -2.3cqw;border-radius:1cqw;border:.5cqw solid rgba(255,255,255,.75)}
@@ -18,7 +18,7 @@ button:focus-visible{outline:1cqw solid #fff;outline-offset:.6cqw}
 
 #yukle{position:absolute;inset:0;display:grid;place-items:center}#yukle i{width:60cqw;height:5cqw;border-radius:2cqw;background:rgba(59,36,24,.35);overflow:hidden}#yukle b{display:block;height:100%;width:0;background:var(--krem);transition:width .3s}
 #menu,#son{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9cqw 6cqw 9cqw}
-#menu{padding-top:18cqw}
+#menu{padding-top:calc(18cqw + var(--ut));padding-bottom:calc(9cqw + var(--al))}#son{padding-top:calc(9cqw + var(--ut));padding-bottom:calc(9cqw + var(--al))}
 h1{font-size:15cqw;line-height:.95;font-weight:900;color:var(--krem);text-align:center;text-shadow:0 1.2cqw 0 var(--koyu);letter-spacing:-.02em}
 #alt{display:flex;flex-direction:column;align-items:center;gap:6cqw;width:100%}
 #renk{display:grid;grid-template-columns:repeat(6,1fr);gap:2.4cqw;width:100%}
@@ -33,13 +33,13 @@ h1{font-size:15cqw;line-height:.95;font-weight:900;color:var(--krem);text-align:
 .pat{animation:pat .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pat{from{transform:scale(.2);opacity:0}}
 
-#soru{position:absolute;inset:0;background:rgba(59,36,24,.5);display:flex;padding:21cqw 4cqw 5cqw}
+#soru{position:absolute;inset:0;background:rgba(59,36,24,.5);display:flex;padding:calc(21cqw + var(--ut)) 4cqw calc(5cqw + var(--al))}
 #soru>div{position:relative;flex:1;min-width:0;background:var(--krem);border-radius:4cqw;box-shadow:0 2cqw 0 var(--koyu);display:flex;flex-direction:column;align-items:center;padding:5cqw 4cqw;gap:3cqw;animation:pat .4s cubic-bezier(.2,1.5,.4,1)}
 #islem{margin-top:4cqw;display:flex;align-items:center;gap:2.4cqw;font-size:18cqw;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 #islem .a{color:var(--a)}#islem .b{color:var(--b)}
 #islem .so{display:grid;place-items:center;width:20cqw;height:21cqw;font-size:15cqw;border:1.2cqw dashed var(--koyu);border-radius:3cqw}
 #islem .so.tm{border-style:solid;background:var(--iyi);border-color:var(--iyi);color:#fff}
-#tekrar{position:absolute;right:3cqw;top:-7cqw;background:#ffd23f;width:16cqw;height:16cqw}
+#tekrar{position:absolute;left:3cqw;top:-7cqw;background:#ffd23f;width:16cqw;height:16cqw}
 #nesne{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4cqw}
 .grup{display:grid;grid-template-columns:repeat(5,13cqw);gap:2.4cqw 2cqw;justify-content:center}
 .grup.az{grid-template-columns:repeat(var(--n),13cqw)}
@@ -75,7 +75,7 @@ a.mod{margin-top:4cqw;height:17cqw;flex:none}
 a.mod svg{height:12cqw}
 
 #sahne.isaretli #ust{right:18cqw}
-#kapa{position:absolute;right:2.5cqw;top:2.5cqw;width:11.5cqw;height:11.5cqw;display:grid;place-items:center;background:var(--krem);color:#c8321c}
+#kapa{position:absolute;right:2.5cqw;top:calc(2.5cqw + var(--ut));width:11.5cqw;height:11.5cqw;display:grid;place-items:center;background:var(--krem);color:#c8321c}
 #kapa b{display:none}#kapa svg{width:58%;height:58%}#kapa:active,#eminDug button:active{transform:translateY(1cqw)}
 #menu:not([hidden])~#kapa{width:19cqw;height:13cqw}
 #menu:not([hidden])~#kapa b{display:block;font-size:8cqw;color:var(--koyu);font-weight:900;line-height:1}
@@ -88,19 +88,19 @@ a.mod svg{height:12cqw}
 #eminDug{display:flex;gap:4cqw}#eminDug.ters{flex-direction:row-reverse}
 #eminDug button{flex:1;height:30cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5cqw;color:#fff;font-size:8cqw;font-weight:900}
 #eminDug svg{width:12cqw;height:12cqw}#evet{background:#c8321c}#hayir{background:var(--iyi)}
-#nitro{--y:360deg;position:absolute;right:4cqw;bottom:5cqw;width:25cqw;height:25cqw;border-radius:50%;display:grid;place-items:center;touch-action:none;background:conic-gradient(#ffd23f var(--y),rgba(59,36,24,.55) 0);color:rgba(255,244,224,.55)}
+#nitro{--y:360deg;position:absolute;right:4cqw;bottom:calc(5cqw + var(--al));width:25cqw;height:25cqw;border-radius:50%;display:grid;place-items:center;touch-action:none;background:conic-gradient(#ffd23f var(--y),rgba(59,36,24,.55) 0);color:rgba(255,244,224,.55)}
 #nitro::before{content:"";position:absolute;inset:2.2cqw;border-radius:50%;background:#4a3a36}
 #nitro svg{position:relative;width:13cqw;height:13cqw;fill:currentColor}
 #nitro.hazir{color:#fff;box-shadow:0 1.2cqw 0 rgba(59,36,24,.4)}#nitro.hazir::before{background:var(--a)}
 #nitro.yaniyor{color:#ffd23f;transform:scale(.94)}
-#harita{inset:auto;right:4cqw;top:4cqw;width:22cqw!important;height:36cqw!important;border-radius:3cqw;border:.9cqw solid var(--krem);box-shadow:0 1.6cqw 0 rgba(59,36,24,.35);pointer-events:none}
+#harita{inset:auto;right:4cqw;top:calc(4cqw + var(--ut));width:22cqw!important;height:36cqw!important;border-radius:3cqw;border:.9cqw solid var(--krem);box-shadow:0 1.6cqw 0 rgba(59,36,24,.35);pointer-events:none}
 #ust:has(~#harita){right:29cqw!important}
 /* üç oyunlu seçici */
 #mod{gap:2.6cqw}#mod a,#mod span{width:28cqw;height:19cqw}#mod svg{width:21cqw;height:13cqw}
 .modlar{display:flex;gap:4cqw;margin-top:4cqw;flex:none}.modlar a.mod{margin:0}
 /* Canavar Kamyon: soru kartı yolun üstünde durur, rampalar görünür kalır */
-#kart{position:absolute;left:4cqw;right:4cqw;top:24cqw;background:var(--krem);border-radius:4cqw;box-shadow:0 1.6cqw 0 rgba(20,12,8,.6);padding:2.6cqw 3cqw 3.4cqw;display:flex;flex-direction:column;align-items:center;gap:2.4cqw;animation:pat .4s cubic-bezier(.2,1.5,.4,1)}
+#kart{position:absolute;left:4cqw;right:4cqw;top:calc(24cqw + var(--ut));background:var(--krem);border-radius:4cqw;box-shadow:0 1.6cqw 0 rgba(20,12,8,.6);padding:2.6cqw 3cqw 3.4cqw;display:flex;flex-direction:column;align-items:center;gap:2.4cqw;animation:pat .4s cubic-bezier(.2,1.5,.4,1)}
 #kart #islem{margin:0;font-size:15cqw;padding-right:12cqw}#kart #islem .so{width:16cqw;height:16cqw;font-size:12cqw;border-width:1cqw}
 #kart #nesne{flex:none;display:flex;flex-direction:row;gap:1.2cqw}#kart .kt{--k:calc((86cqw - var(--n)*1.2cqw)/var(--n));width:min(9.5cqw,var(--k));height:min(9.5cqw,var(--k));font-size:5.6cqw;font-style:normal;border-radius:1.6cqw;box-shadow:inset 0 -1.2cqw 0 rgba(0,0,0,.22)}
 #kart .kt.git{border-width:.6cqw}#kart .kt.git::after{width:7cqw;height:1.1cqw}
-#kart #tekrar{right:2.6cqw;top:2.8cqw;width:14cqw;height:14cqw}
+#kart #tekrar{left:auto;right:2.6cqw;top:2.8cqw;width:14cqw;height:14cqw}

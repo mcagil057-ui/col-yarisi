@@ -218,23 +218,22 @@ export class Solucan {
 
 /* ---------- 10. toz ---------- */
 const TN = 460, tz = [...Array(TN)].map(() => ({ o: 0 })); let ti = 0, tozAg, tA, tB, tC;
-function tozKur() {
+function tozKur(dok) {
   const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   tA = new T.InstancedBufferAttribute(new Float32Array(TN * 4), 4); tB = new T.InstancedBufferAttribute(new Float32Array(TN * 4), 4); tC = new T.InstancedBufferAttribute(new Float32Array(TN * 3), 3); for (const [k, a] of [['aA', tA], ['aB', tB], ['aC', tC]]) { a.setUsage(T.DynamicDrawUsage); g.setAttribute(k, a); }
-  const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); for (let i = 0; i < 70; i++) { const a = Math.random() * 6.28, r = Math.random() ** .7 * 36, x = 64 + Math.cos(a) * r, y = 64 + Math.sin(a) * r, b = rast(9, 26), d = q.createRadialGradient(x, y, 0, x, y, b); d.addColorStop(0, 'rgba(255,255,255,.17)'); d.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = d; q.fillRect(0, 0, 128, 128); }
-  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uD: { value: new T.CanvasTexture(c) }, uG: { value: YON } },
-    vertexShader: `attribute vec4 aA,aB; attribute vec3 aC; varying vec2 vU; varying float vO,vT; varying vec3 vC,vW; void main(){ vU=position.xy*.5+.5; vO=aB.x; vT=aB.z; vC=aC; float c=cos(aB.y),s=sin(aB.y); vec4 v=viewMatrix*vec4(aA.xyz,1.); v.xy+=mat2(c,s,-s,c)*position.xy*aA.w; vW=v.xyz*mat3(viewMatrix); gl_Position=projectionMatrix*v; vec4 yk=projectionMatrix*vec4(v.xy,min(v.z+aA.w*.9,-.5),1.); gl_Position.z=yk.z/yk.w*gl_Position.w; }`,
-    fragmentShader: `uniform sampler2D uD; uniform vec3 uG; varying vec2 vU; varying float vO,vT; varying vec3 vC,vW; ${HAVA}
-      void main(){ float rr=length(vU*2.-1.), a=texture2D(uD,vU).a*smoothstep(1.,.45,rr); float k=smoothstep(.95,.6,rr); a=mix(a,k,vT)*vO*smoothstep(1.5,6.,length(vW)); if(a<.004) discard; float s=max(0.,dot(normalize(vW),uG)); vec3 c=vC*(vec3(.62,.55,.55)+vec3(1.5,1.0,.62)*(.35+.65*s*s*s)); gl_FragColor=vec4(hava(c,vW),a); }` });
+  const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uD: { value: dok }, uG: { value: YON } },
+    vertexShader: `attribute vec4 aA,aB; attribute vec3 aC; varying vec2 vU; varying float vO,vT,vF; varying vec3 vC,vW; void main(){ vU=position.xy*.5+.5; vO=aB.x; vT=aB.z; vF=aB.w; vC=aC; float c=cos(aB.y),s=sin(aB.y); vec4 v=viewMatrix*vec4(aA.xyz,1.); v.xy+=mat2(c,s,-s,c)*position.xy*aA.w; vW=v.xyz*mat3(viewMatrix); gl_Position=projectionMatrix*v; vec4 yk=projectionMatrix*vec4(v.xy,min(v.z+aA.w*.9,-.5),1.); gl_Position.z=yk.z/yk.w*gl_Position.w; }`,
+    fragmentShader: `uniform sampler2D uD; uniform vec3 uG; varying vec2 vU; varying float vO,vT,vF; varying vec3 vC,vW; ${HAVA} vec2 kare(float i){ vec2 h=vec2(mod(i,6.),5.-floor(i/6.)); return texture2D(uD,(h+(vU-.5)*.98+.5)/6.).rg; }      // 36 karelik hacimli bulut: R ışık, G örtme
+      void main(){ float rr=length(vU*2.-1.), f=clamp(vF,0.,1.)*35.; vec2 kr=mix(kare(floor(f)),kare(min(floor(f)+1.,35.)),fract(f)); float a=kr.g*smoothstep(1.,.9,max(abs(vU.x*2.-1.),abs(vU.y*2.-1.))); float k=smoothstep(.95,.6,rr); a=mix(a,k*smoothstep(4.,9.,length(vW)),vT)*vO*smoothstep(1.5,7.,length(vW)); if(a<.004) discard; float s=max(0.,dot(normalize(vW),uG)); float is=mix(.55+.95*kr.r,1.,vT); vec3 c=vC*is*(vec3(.62,.55,.55)+vec3(1.5,1.0,.62)*(.35+.65*s*s*s)*mix(1.,1.+(1.-kr.g)*1.2*s*s,1.-vT)); gl_FragColor=vec4(hava(c,vW),a); }` });
   tozAg = new T.Mesh(g, m); g.instanceCount = 0; tozAg.frustumCulled = false; tozAg.renderOrder = 5; S.add(tozAg);
 }
-const KUM = [.70, .40, .20];
-export function toz(x, y, z, n, g = 1, hy = 3, renk = KUM, tane = .4) {
-  for (let k = 0; k < n; k++) { const t = Math.random() < tane, a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * g; Object.assign(tz[ti], { o: 1, t, x: x + Math.cos(a) * r, y: y + rast(0, .4), z: z + Math.sin(a) * r, vx: Math.cos(a) * rast(.3, 1) * g * (t ? 2.4 : 1.1), vz: Math.sin(a) * rast(.3, 1) * g * (t ? 2.4 : 1.1), vy: rast(.35, 1) * hy * (t ? 1.25 : .5), b: t ? rast(.05, .13) * Math.max(1, g * .6) : rast(.5, 1) * Math.max(.7, g * .8), s: t ? rast(.7, 1.3) : rast(.9, 1.9), don: rast(0, 6), dv: rast(-.7, .7), r: renk, k: rast(.8, 1.15) }); ti = (ti + 1) % TN; }
+export const KUM = [.70, .40, .20];
+export function toz(x, y, z, n, g = 1, hy = 3, renk = KUM, tane = .4, vz = 0) {
+  for (let k = 0; k < n; k++) { const t = Math.random() < tane, a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * g; Object.assign(tz[ti], { o: 1, t, x: x + Math.cos(a) * r, y: y + rast(0, .4), z: z + Math.sin(a) * r, vx: Math.cos(a) * rast(.3, 1) * g * (t ? 2.4 : 1.1), vz: Math.sin(a) * rast(.3, 1) * g * (t ? 2.4 : 1.1) + vz * rast(.5, 1), vy: rast(.35, 1) * hy * (t ? 1.25 : .5), b: t ? rast(.03, .07) * Math.max(1, g * .6) : rast(.5, 1) * Math.max(.7, g * .8), s: t ? rast(.7, 1.3) : rast(.9, 1.9), don: t ? rast(0, 6) : rast(-.5, .5), dv: t ? rast(-.7, .7) : rast(-.2, .2), f0: rast(0, .3), r: renk, k: rast(.8, 1.15) }); ti = (ti + 1) % TN; }
 }
 export function tozGuncel(dt) {
   let n = 0; for (const p of tz) { if (p.o <= 0) continue; p.o -= dt / p.s; if (p.o <= 0) continue; if (p.t) p.vy -= 17 * dt; else { const f = Math.exp(-dt * 1.7); p.vx *= f; p.vz *= f; p.vy *= f; p.vx += dt * 1.1; } p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.don += p.dv * dt; const u = 1 - p.o;
-    tA.setXYZW(n, p.x, p.y, p.z, p.t ? p.b : p.b * (.55 + 1.9 * Math.sqrt(u))); tB.setXYZW(n, p.t ? Math.min(1, p.o * 3) : .62 * Math.min(1, u * 9) * p.o ** 1.4, p.don, p.t ? 1 : 0, 0); tC.setXYZ(n++, p.r[0] * p.k, p.r[1] * p.k, p.r[2] * p.k); }
+    tA.setXYZW(n, p.x, p.y, p.z, p.t ? p.b : p.b * (.55 + 1.9 * Math.sqrt(u))); tB.setXYZW(n, p.t ? Math.min(1, p.o * 3) : .62 * Math.min(1, u * 9) * p.o ** 1.4, p.don, p.t ? 1 : 0, p.f0 + u * (1 - p.f0)); tC.setXYZ(n++, p.r[0] * p.k, p.r[1] * p.k, p.r[2] * p.k); }
   tozAg.geometry.instanceCount = n; tA.needsUpdate = tB.needsUpdate = tC.needsUpdate = true;
 }
 
@@ -259,7 +258,8 @@ function islemKur() {
       vec2 v=vU-.5; c*=1.-dot(v,v)*.42; c=pow(max(c,0.),vec3(1./2.2)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { uT: null, uA: null, uB: null, uAO: 1, uPoz: 1 });
 }
 export function boyut(w, h) {
-  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.updateProjectionMatrix();
+  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.zoom = Math.min(1, K.aspect * 16 / 9);      // uzun ekranda yanlar kırpılmaz, üstü ve altı açılır
+  K.updateProjectionMatrix();
   for (const t of [sahneRT, aoRT, aoB, ...cicek]) if (t) { t.depthTexture && t.depthTexture.dispose(); t.dispose(); }
   sahneRT = new T.WebGLRenderTarget(X, Y, { type: T.HalfFloatType, samples: kalite.msaa, depthTexture: new T.DepthTexture(X, Y, T.UnsignedIntType) });
   const y = (n, o) => new T.WebGLRenderTarget(Math.max(1, X >> n), Math.max(1, Y >> n), { depthBuffer: false, ...o }); aoRT = y(1); aoB = y(1); cicek = [1, 2, 3, 4, 5].map(n => y(n, { type: T.HalfFloatType })); cicek.push(...[1, 2, 3, 4].map(n => y(n, { type: T.HalfFloatType })));
@@ -268,7 +268,7 @@ let dom, zaman = 0;
 export function goruntu(dt, d, bx) {
   zaman += dt; dom.uniforms.uZ.value = zaman; alevU.uZ.value = zaman; zemin.position.z = -Math.floor(d / ADIM) * ADIM; manzaraIzle(d); golgeIzle(bx * .4, yuk(0, d + 12), -d - 13);
   R.setRenderTarget(sahneRT); R.render(S, K); const cz = { ...R.info.render }; R.shadowMap.autoUpdate = false;
-  const h = Math.tan(K.fov * Math.PI / 360), dt3 = sahneRT.depthTexture;
+  const h = Math.tan(K.fov * Math.PI / 360) / K.zoom, dt3 = sahneRT.depthTexture;
   if (kalite.ao) { P.ao.uniforms.uD.value = P.aoB.uniforms.uD.value = dt3; P.ao.uniforms.uK.value.set(h * K.aspect, h, K.near, K.far); P.ao.uniforms.uP.value.set(1 / aoRT.width, 1 / aoRT.height); gec(P.ao, aoRT); P.aoB.uniforms.uA.value = aoRT.texture; gec(P.aoB, aoB); }
   const g = (m, src, hedef) => { m.uniforms.uT.value = src.texture; m.uniforms.uP.value.set(1 / src.width, 1 / src.height); gec(m, hedef); };
   g(P.esik, sahneRT, cicek[0]); for (let i = 0; i < 4; i++) g(P.in, cicek[i], cicek[i + 1]);
@@ -288,10 +288,10 @@ export function hizOlc(ms) {
 /* ---------- yükleme ---------- */
 export async function yukle(tuval, ilerle) {
   R = new T.WebGLRenderer({ canvas: tuval, antialias: false, alpha: false, powerPreference: 'high-performance' }); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.info.autoReset = true;
-  let n = 0; const TOP = 6, say = p => p.then(x => { ilerle(++n / TOP); return x; }), gl = new GLTFLoader(), tl = new T.TextureLoader();
+  let n = 0; const TOP = 7, say = p => p.then(x => { ilerle(++n / TOP); return x; }), gl = new GLTFLoader(), tl = new T.TextureLoader();
   const dk = a => say(tl.loadAsync('doku/' + a + '.webp')).then(t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); t.flipY = false; return t; });
-  const [mo, ce, so, rz, ct, de] = await Promise.all([say(gl.loadAsync('model/motor.glb')), say(gl.loadAsync('model/cevre.glb')), say(gl.loadAsync('model/solucan.glb')), dk('ruzgar'), dk('catlak'), dk('deri')]);
+  const [mo, ce, so, rz, ct, de, tzd] = await Promise.all([say(gl.loadAsync('model/motor.glb')), say(gl.loadAsync('model/cevre.glb')), say(gl.loadAsync('model/solucan.glb')), dk('ruzgar'), dk('catlak'), dk('deri'), say(tl.loadAsync('doku/toz.webp'))]);
   for (const g of [mo, ce, so]) g.scene.traverse(o => { if (o.isMesh) { MOD[o.name] = o; const m = o.material; for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) if (m[k]) m[k].anisotropy = 4; m.aoMapIntensity = 1; } });
   boyaYamasi(MOD.kaya1.material, 'vec3(1.)'); boyaYamasi(MOD.bas.material, 'vec3(1.)'); deriD = de;
-  dom = gokKur(); havaKur(); zeminKur(rz, ct); alevKur(); manzaraKur(); tozKur(); islemKur();
+  dom = gokKur(); havaKur(); zeminKur(rz, ct); alevKur(); manzaraKur(); tozKur(tzd); islemKur();
 }
