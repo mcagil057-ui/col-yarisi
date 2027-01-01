@@ -93,3 +93,5 @@ a.mod svg{height:12cqw}
 #nitro svg{position:relative;width:13cqw;height:13cqw;fill:currentColor}
 #nitro.hazir{color:#fff;box-shadow:0 1.2cqw 0 rgba(59,36,24,.4)}#nitro.hazir::before{background:var(--a)}
 #nitro.yaniyor{color:#ffd23f;transform:scale(.94)}
+#harita{inset:auto;right:4cqw;top:4cqw;width:22cqw!important;height:36cqw!important;border-radius:3cqw;border:.9cqw solid var(--krem);box-shadow:0 1.6cqw 0 rgba(59,36,24,.35);pointer-events:none}
+#ust:has(~#harita){right:29cqw!important}

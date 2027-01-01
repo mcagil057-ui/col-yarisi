@@ -24,7 +24,7 @@ export const irtifa = dd => { const d = pl(dd), k = (a, b, x0, x1) => x0 + (x1 -
 export function yer(x, d) {
   const u = x - cx(d), a = Math.abs(u), e = pl(d), ko = yum(1100, 1330, e), os = yum(2330, 2470, e), sd = yum(3560, 3690, e); let h = 0;
   if (ko < 1) {                                // kanyon: nehir, moloz yamacı, basamaklı sarp duvar, plato
-    const n = fbm(x * .013, d * .013, 4), r = sirt(x * .0085 + 3, d * .0085, 6), ol = sirt(x * .027 + 7, d * .027, 4), g = 31 + 24 * n - 13 * r - 19 * ol, t = yum(g, g + 27 + 30 * n, a), b = 7;
+    const n = fbm(x * .013, d * .013, 4), r = sirt(x * .0085 + 3, d * .0085, 6), ol = sirt(x * .027 + 7, d * .027, 4), g = Math.max(26, 31 + 24 * n - 13 * r - 19 * ol), t = yum(g, g + 27 + 30 * n, a), b = 7;
     let y = -6 + 9.5 * yum(13, 30, a) + 6 * yum(22, 45, a) * fbm(x * .07, d * .07, 3) + t * (74 + 74 * r + 30 * fbm(x * .006 + 9, d * .006, 3)) + 44 * yum(90, 330, a) * r;
     const bs = y / 17 + n * 1.4, k = Math.floor(bs), f = bs - k; y += (k + Math.pow(f, 3.2) - bs) * 17 * .62 * t;                       // tabaka basamakları
     y += (sirt(x * .045, d * .045, 4) - .45) * b * (t * 1.5 + .12 * yum(24, 50, a)); h += y * (1 - ko);
@@ -117,7 +117,7 @@ export function ormanYap(S, R) {
   const r = tohum(77), o = new T.Object3D(), ren = new T.Color(), ag = [[], []], ARA = 8.6;
   for (let d = Dn(1150); d < Dn(2440); d += ARA) for (let u = -340; u <= 340; u += ARA) {
     const dd = d + (r() - .5) * ARA, x = cx(dd) + u + (r() - .5) * ARA, a = Math.abs(u), k = r(), y = yer(x, dd); if (a < 20 || y < 1.4 || k > yum(1180, 1380, pl(dd)) * (1 - yum(2310, 2400, pl(dd))) || gur(x * .018 + 40, dd * .018) < .20) continue;
-    const t = gur(x * .012, dd * .012) + (r() - .5) * .35 > .56 ? 1 : 0, c = t ? [r() * .09 + .045, .55 + r() * .3, .50 + r() * .12] : [.24 + r() * .06, .12 + r() * .2, .50 + r() * .12], ol = (.75 + r() * .75) * (r() < .1 ? .4 : 1); o.position.set(x, y - .2, -dd); o.rotation.set((r() - .5) * .08, r() * 6.28, (r() - .5) * .08); o.scale.set(ol, ol * (.85 + r() * .35), ol); o.updateMatrix(); ren.setHSL(...c); ag[t].push({ d: dd, a: Math.abs(u), m: o.matrix.toArray(), c: [ren.r * 2.6, ren.g * 2.6, ren.b * 2.6] });
+    const t = gur(x * .012, dd * .012) + (r() - .5) * .35 > .56 ? 1 : 0, c = t ? [r() * .09 + .045, .55 + r() * .3, .50 + r() * .12] : [.24 + r() * .06, .12 + r() * .2, .50 + r() * .12], ol = Math.min(a < 32 ? 1 : 9, (.75 + r() * .75) * (r() < .1 ? .4 : 1)); o.position.set(x, y - .2, -dd); o.rotation.set((r() - .5) * .08, r() * 6.28, (r() - .5) * .08); o.scale.set(ol, ol * (.85 + r() * .35), ol); o.updateMatrix(); ren.setHSL(...c); ag[t].push({ d: dd, a: Math.abs(u), m: o.matrix.toArray(), c: [ren.r * 2.6, ren.g * 2.6, ren.b * 2.6] });
   }
   const DIL = 130, dil = [], NY = 210, yk = ag.map((l, t) => { l.sort((a, b) => a.d - b.d); for (let d = Dn(1100); d < Dn(2460); d += DIL) { const q = l.filter(e => e.d >= d && e.d < d + DIL); if (!q.length) continue; const m = new T.InstancedMesh(kart[t], uzm, q.length); q.forEach((e, i) => { m.instanceMatrix.array.set(e.m, i * 16); m.setColorAt(i, ren.setRGB(...e.c)); }); m.computeBoundingSphere(); m.receiveShadow = false; S.add(m); dil.push({ m, d0: d }); }
     const m = new T.InstancedMesh(geo[t], yak, NY); m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(NY * 3), 3); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: dok, alphaTest: .42, side: T.DoubleSide }); S.add(m); return m; });

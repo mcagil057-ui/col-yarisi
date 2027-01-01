@@ -10,6 +10,7 @@ const AYAR = {
   enBuyuk: 10,                                 // sayılar ve sonuçlar en fazla kaç
   hiz: 34, turbo: 54,
 };
+const EN = 2.5, BOY = 4.6;                     // motorun eni ve boyu (çarpışma için)
 const W = 6;                                   // yolun yarı genişliği
 const RENK = ['#e0401c', '#1f6feb', '#ffb81f', '#1f9d55', '#9a45cc', '#f1ece0'];
 
@@ -50,13 +51,13 @@ function kur() {
   const kalan = karistir(RENK.map((_, i) => i).filter(i => i !== secili));
   const kur1 = (no, x, d, o) => ({ m: motorlar[no], no, x, d, v: 0, hx: x, yat: 0, carp: 0, turbo: 0, faz: rast(0, 9), bitti: 0, ...o });
   ben = kur1(secili, 0, 0, { ben: true });
-  rakip = kalan.map((no, i) => kur1(no, [-4.4, 4.4, -2.4, 2.4, 0][i], [2, 2, 7, 7, 10][i], { ofs: [-9, 0, 8, 16, 24][i] }));
+  rakip = kalan.map((no, i) => kur1(no, [-4.4, 4.4, -2.4, 2.4, 0][i], [2, 2, 7, 7, 10][i], { tempo: [-1, -.5, 0, .5, 1][i], usta: [.3, .4, .5, .6, .7][i] }));
   for (let d = 90; d < AYAR.yol - 60; d += rast(28, 42)) {
     const s = karistir([-4, 0, 4]), durakta = AYAR.duraklar.some(a => d > a * AYAR.yol - 12 && d < a * AYAR.yol + 130);   // sorudan sonra hızlanırken önüne taş çıkmasın
     if (durakta || Math.random() < .42) { const g = okYap(s[0], d); pist.add(g); engeller.push({ tur: 'turbo', x: s[0], d, g }); }
     else for (let k = 0; k < (Math.random() < .3 ? 2 : 1); k++) { const g = kayaYap([1, 2, 1][tam(0, 2)], rast(1.05, 1.3)); g.rotation.y = rast(0, 6.3); g.position.set(s[k], yuk(s[k], d) - .3, -d); pist.add(g); engeller.push({ tur: 'kaya', x: s[k], d, g }); }
   }
-  pist.add(kapiYap(AYAR.yol, W));
+  engeller.forEach((e, i) => e.no = i); pist.add(kapiYap(AYAR.yol, W));
 }
 function sirala() { return [...bitenler, ...[ben, ...rakip].filter(m => !m.bitti).sort((a, b) => b.d - a.d)]; }
 
@@ -65,15 +66,17 @@ function surus(m, dt) {
   let hv;
   if (m.ben) { hv = m.carp ? AYAR.hiz * .6 : m.turbo ? AYAR.turbo : AYAR.hiz; m.hx = sinir(hedefX, -W + .8, W - .8); }
   else {
-    const kay = m.ofs - soru.ilkte * 5.5 + Math.sin(zaman * .35 + m.faz) * 6;                  // ilk denemede bilinen her soru çocuğu öne geçirir
-    hv = m.bitti ? AYAR.hiz : sinir(AYAR.hiz + (ben.d + kay - m.d) * .55, 20, 50);
-    if (zaman > (m.karar || 0)) { m.karar = zaman + rast(.8, 2); m.hx = rast(-W + 1, W - 1); }
-    for (const e of engeller) if (e.tur === 'kaya' && e.d > m.d && e.d - m.d < 24 && Math.abs(e.x - m.hx) < 2.4) m.hx = e.x + (e.x > 0 ? -3.4 : 3.4);
-    if (sol && sol.tur === 'kule' && sol.d > m.d && sol.d - m.d < 45 && Math.abs(sol.x - m.hx) < 4.6) m.hx = sol.x > 0 ? -3 : 3;
+    const fark = ben.d - m.d;                   // rakip kendi hızıyla gider: geride kalınca ışınlanır gibi yetişmez, çok öne geçerse çocuğu bekler
+    hv = m.carp ? AYAR.hiz * .6 : m.turbo ? AYAR.turbo : AYAR.hiz + m.tempo + Math.sin(zaman * .35 + m.faz) * 1.2 + sinir(fark * .02, 0, 1.5); if (fark < -14) { hv = Math.min(hv, AYAR.hiz) - sinir((-fark - 14) * .25, 0, 11); }
+    if (zaman > (m.karar || 0)) { m.karar = zaman + rast(1, 2.4); m.ist = rast(-W + 1, W - 1); } m.hx = m.ist ?? m.x;
+    const on = engeller.filter(e => e.d > m.d - .5 && e.d < m.d + 38), tas = on.filter(e => e.tur === 'kaya' && !e.vur), ok = on.find(e => e.tur === 'turbo' && (e.no * 7 + m.no * 3) % 10 < m.usta * 10); if (ok) m.hx = ok.x;
+    const ilk = tas[0], dolu = ilk ? tas.filter(e => e.d < ilk.d + 5) : []; if (sol && sol.tur === 'kule' && sol.d > m.d - 4 && sol.d - m.d < 60) dolu.push({ x: sol.x, pay: 4.4 });
+    const bos = x => dolu.every(e => Math.abs(e.x - x) >= (e.pay || 2.7)); if (!bos(m.hx)) m.hx = [-5, -4, -1.2, 0, 1.2, 4, 5].filter(bos).sort((a, b) => Math.abs(a - m.x) - Math.abs(b - m.x))[0] ?? m.hx;
+    for (const o of [ben, ...rakip]) if (o !== m && o.d > m.d && o.d - m.d < 15 && Math.abs(o.x - m.hx) < EN && m.v > o.v - 2) { const y = [o.x + 3, o.x - 3].filter(x => Math.abs(x) <= W - .8 && bos(x)).sort((a, b) => Math.abs(a - m.x) - Math.abs(b - m.x))[0]; if (y !== undefined) m.hx = y; if (o.d - m.d < BOY + 2.5 && Math.abs(o.x - m.x) < EN) hv = Math.min(hv, o.v - 1); }
     m.hx = sinir(m.hx, -W + .8, W - .8);
   }
   m.v += (hv - m.v) * Math.min(1, dt * (m.turbo ? 5 : 2.6)); m.d += m.v * dt;
-  const eski = m.x; m.x += (m.hx - m.x) * Math.min(1, dt * (m.ben ? 8 : 2.6)); m.yat += (sinir((m.x - eski) / dt * -.05, -.6, .6) - m.yat) * Math.min(1, dt * 9);
+  const eski = m.x; m.x += (m.hx - m.x) * Math.min(1, dt * (m.ben ? 8 : 3.4)); m.yat += (sinir((m.x - eski) / dt * -.05, -.6, .6) - m.yat) * Math.min(1, dt * 9);
 }
 function carpisma(dt) {
   for (const e of engeller) {
@@ -85,8 +88,15 @@ function carpisma(dt) {
     }
   }
   if (sol && !sol.vur && !ben.koru && yakin.carpar(ben.x, yuk(ben.x, ben.d) + 1, -ben.d, .7)) { sol.vur = 1; ben.carp = .7; ben.koru = 2; ben.turbo = 0; sarsinti = .6; fx.carp(); toz(ben.x, yuk(ben.x, ben.d) + 1, -ben.d - 1, 20, 1.2, 6); hedefX = sol.x > 0 ? -3.5 : 3.5; }
-  for (const r of rakip) if (Math.abs(r.d - ben.d) < 3 && Math.abs(r.x - ben.x) < 1.9) { const y = Math.sign(r.x - ben.x) || 1; r.x += y * 9 * dt; r.hx = sinir(r.x + y * 2, -W, W); if (Math.abs(r.x) > W) { r.x = Math.sign(r.x) * W; r.d -= 6 * dt; } }
-  for (let i = 0; i < 5; i++) for (let k = i + 1; k < 5; k++) { const a = rakip[i], b = rakip[k]; if (Math.abs(a.d - b.d) < 3 && Math.abs(a.x - b.x) < 1.9) { const y = Math.sign(a.x - b.x) || 1; a.x = sinir(a.x + y * 5 * dt, -W, W); b.x = sinir(b.x - y * 5 * dt, -W, W); b.d -= 4 * dt; } }
+  for (const r of rakip) {                      // rakip de taşa ve solucana çarpar, oktan hızlanır
+    if (r.bitti) continue; for (const e of engeller) if (Math.abs(e.d - r.d) < 1.6 && Math.abs(e.x - r.x) < 1.6) { if (e.tur === 'turbo') { if (r.ok !== e) { r.ok = e; r.turbo = 1.3; } } else if (!e.vur) { e.vur = true; e.g.visible = false; if (!r.turbo) r.carp = .55; if (Math.abs(r.d - ben.d) < 120) toz(e.x, yuk(e.x, e.d) + .8, -e.d, 24, 1.2, 8, [.42, .22, .13], .6); } }
+    if (sol && !r.koru && Math.abs(sol.d - r.d) < 55 && yakin.carpar(r.x, yuk(r.x, r.d) + 1, -r.d, .5)) { r.carp = .7; r.koru = 2; r.turbo = 0; }
+  }
+  const hep = [ben, ...rakip]; for (let i = 0; i < 6; i++) for (let k = i + 1; k < 6; k++) {          // motorlar birbirinin içine girmez; çocuğun motoru itilmez
+    const a = hep[i], b = hep[k], dx = b.x - a.x, dd = b.d - a.d, ix = EN - Math.abs(dx), id = BOY - Math.abs(dd); if (ix <= 0 || id <= 0) continue; const pa = a.ben ? 0 : .5, pb = 1 - pa, q = Math.min(1, dt * 16);
+    if (ix / EN < id / BOY) { const y = Math.sign(dx) || 1, bx = b.x; b.x = sinir(b.x + y * ix * pb * q, -W, W); a.x = sinir(a.x - y * ix * pa * q, -W, W); if (Math.abs(b.x) >= W && b.x === bx) { const g = dd > 0 && !a.ben ? a : b; g.v = Math.min(g.v, 24); } }
+    else { const ar = dd > 0 ? a : b, on = dd > 0 ? b : a; const s = id * Math.min(1, dt * 5); if (ar.ben) { on.v = Math.min(AYAR.turbo, Math.max(on.v, ar.v + id * 2)); on.d += s; } else { ar.v = Math.min(ar.v, on.v - id * 2); ar.d -= s; } }
+  }
 }
 
 function adim(dt) {
@@ -99,7 +109,8 @@ function adim(dt) {
     [ben, ...rakip].forEach(m => { if (m.m.g.visible && Math.random() < dt * (m.turbo ? 34 : 17)) toz(m.x + rast(-1, 1), yuk(m.x, m.d) + .1, -m.d + 2.2, 1, .8, 2.2); });
     if (durum === 'yaris') {
       if (!sol && ben.d > sonrakiSol && ben.d < AYAR.yol - 190) { solucanCikar(); sonrakiSol = ben.d + rast(200, 270); }
-      if (durakNo < AYAR.duraklar.length && ben.d > AYAR.duraklar[durakNo] * AYAR.yol) { soru.durakNo = ++durakNo; durum = 'soru'; soruAc(() => { durum = 'yaris'; ben.turbo = 2.4; ben.v = AYAR.hiz; fx.turbo(); }); }
+      if (durakNo < AYAR.duraklar.length && ben.d > AYAR.duraklar[durakNo] * AYAR.yol) { soru.durakNo = ++durakNo; durum = 'soru'; const bil = soru.ilkte; soruAc(() => { durum = 'yaris'; const iyi = soru.kapali ? .5 : sinir(soru.ilkte - bil, 0, 1); rakip.forEach(r => { r.turbo = Math.max(r.turbo, rast(1.6, 2.4) - iyi * 1.5); });   // ilk denemede bilmek öne geçirir
+        ben.turbo = 2.4; ben.v = AYAR.hiz; fx.turbo(); }); }
       else if (ben.bitti) bitir();
     }
     if (durum === 'bitis' && Math.random() < dt * 14) { const r = new T.Color(RENK[tam(0, 5)]); toz(rast(-6, 6), yuk(0, ben.d + 9) + 11, -ben.d - rast(4, 14), 6, 1.6, 5, [r.r * 1.3, r.g * 1.3, r.b * 1.3], 1); }
@@ -108,6 +119,21 @@ function adim(dt) {
   sarsinti = Math.max(0, sarsinti - dt); if (durum !== 'soru') tozGuncel(dt);
 }
 let kamY = 0;
+/* ---------- mini harita: önündeki 105 m ile arkandaki 35 m ---------- */
+const hrt = $('#harita'), hc = hrt.getContext('2d'); let hG = 0, hY = 0;
+function haritaBoy() { const r = $('#sahne').getBoundingClientRect(), p = Math.min(devicePixelRatio || 1, 2); hG = hrt.width = Math.round(r.width * .22 * p); hY = hrt.height = Math.round(r.width * .36 * p); }
+function haritaCiz() {
+  const c = hc, b = hG / 22, X = x => hG / 2 + x / W * hG * .36, Y = d => hY - (d - ben.d + 35) / 140 * hY, ic = d => d > ben.d - 40 && d < ben.d + 110; c.clearRect(0, 0, hG, hY);
+  c.fillStyle = '#c98a52'; c.fillRect(0, 0, hG, hY); c.fillStyle = '#e9b87f'; c.fillRect(X(-W), 0, X(W) - X(-W), hY);
+  c.fillStyle = '#fff4e0'; for (let d = Math.ceil((ben.d - 40) / 14) * 14; d < ben.d + 110; d += 14) { c.fillRect(X(-W) - b * .4, Y(d), b * .8, b * 1.4); c.fillRect(X(W) - b * .4, Y(d), b * .8, b * 1.4); }
+  const daire = (x, d, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(X(x), Y(d), r * b, 0, 7); c.fill(); };
+  for (const e of engeller) if (!e.vur && ic(e.d)) { if (e.tur === 'kaya') daire(e.x, e.d, 1.5, '#6b3a22'); else { c.fillStyle = '#19b5d6'; c.beginPath(); c.moveTo(X(e.x), Y(e.d) - b * 1.7); c.lineTo(X(e.x) + b * 1.7, Y(e.d) + b * 1.3); c.lineTo(X(e.x) - b * 1.7, Y(e.d) + b * 1.3); c.fill(); } }
+  if (sol && sol.tur === 'kule' && ic(sol.d)) daire(sol.x, sol.d, 2.6 + Math.sin(zaman * 9) * .5, '#c8321c');
+  if (!soru.kapali && durakNo < AYAR.duraklar.length) { const d = AYAR.duraklar[durakNo] * AYAR.yol; if (ic(d)) { c.fillStyle = '#1f6feb'; c.fillRect(X(-W), Y(d) - b * .5, X(W) - X(-W), b); c.font = `900 ${b * 5}px sans-serif`; c.textAlign = 'center'; c.fillText('?', hG / 2, Y(d) - b * 1.4); } }
+  if (ic(AYAR.yol)) { const g = (X(W) - X(-W)) / 8; for (let i = 0; i < 16; i++) { c.fillStyle = (i + (i >> 3)) % 2 ? '#fff' : '#222'; c.fillRect(X(-W) + (i % 8) * g, Y(AYAR.yol) - (i >> 3) * g, g, g); } }
+  const ok = (m, r) => { const x = X(m.x), y = sinir(Y(m.d), r * b * 1.1, hY - r * b * .9); c.beginPath(); c.moveTo(x, y - r * b); c.lineTo(x + r * b * .8, y + r * b * .8); c.lineTo(x - r * b * .8, y + r * b * .8); c.closePath(); c.fillStyle = m.m.renk; c.strokeStyle = m.ben ? '#fff' : '#3b2418'; c.lineWidth = b * (m.ben ? .9 : .5); c.lineJoin = 'round'; c.stroke(); c.fill(); };
+  [...rakip].sort((p, q) => Math.abs(q.d - ben.d) - Math.abs(p.d - ben.d)).forEach(m => ok(m, 1.7)); ok(ben, 2.6);
+}
 function ciz(dt) {
   const menu = durum === 'menu', sm = [ben, ...rakip];
   sm.forEach((m, i) => {
@@ -126,11 +152,12 @@ function ciz(dt) {
   const f = menu ? 58 : ben.turbo ? 82 : 70; if (Math.abs(K.fov - f) > .05) { K.fov += (f - K.fov) * Math.min(1, dt * 5); K.updateProjectionMatrix(); }
   if (motorSes) { motorSes.gain.value += ((durum === 'yaris' && !kapat.acik ? .05 : 0) - motorSes.gain.value) * Math.min(1, (dt || .016) * 8); motorOsc.frequency.value = 38 + ben.v * 1.5; }
   if (durum === 'yaris') { const no = sirala().indexOf(ben) + 1; if ($('#sira').textContent !== '' + no) $('#sira').textContent = no; sm.forEach(m => m.nokta.style.left = sinir(m.d / AYAR.yol, 0, 1) * 100 + '%'); }
+  if (!menu) haritaCiz();
   alevGuncel(sm.map(m => m.m)); return goruntu(dt, ben.d, ben.x);
 }
 
 /* ---------- akış ---------- */
-const goster = (...a) => { ['#menu', '#ust', '#geri', '#soru', '#son'].forEach(s => $(s).hidden = !a.includes(s)); kapat.goster(a.includes('#menu')); };
+const goster = (...a) => { ['#menu', '#ust', '#geri', '#soru', '#son'].forEach(s => $(s).hidden = !a.includes(s)); kapat.goster(a.includes('#menu')); hrt.hidden = !a.includes('#ust'); };
 function noktalar() { $('#yol').innerHTML = ''; [...rakip, ben].forEach(m => { const e = document.createElement('i'); e.style.background = m.m.renk; if (m.ben) e.className = 'ben'; $('#yol').append(e); m.nokta = e; }); }
 function hazirla() { durum = 'menu'; kur(); noktalar(); }
 async function basla() {
@@ -158,7 +185,7 @@ addEventListener('pointermove', e => { if (basili && durum !== 'soru' && !kapat.
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => basili = false);
 const tus = {}; addEventListener('keydown', e => { tus[e.key] = 1; }); addEventListener('keyup', e => { tus[e.key] = 0; }); addEventListener('blur', () => { for (const k in tus) tus[k] = 0; });
 
-function boyut() { const r = sahne.getBoundingClientRect(); grBoyut(r.width, r.height); }
+function boyut() { const r = sahne.getBoundingClientRect(); grBoyut(r.width, r.height); haritaBoy(); }
 let onceki = 0, cz;
 function dongu(t) {
   requestAnimationFrame(dongu); const ms = t - onceki, dt = Math.min(.05, ms / 1000 || .016); onceki = t;
@@ -170,6 +197,6 @@ yukle($('#c'), o => $('#dolu').style.width = o * 100 + '%').then(() => {
   motorlar = RENK.map(motorYap); yakin = new Solucan(2.15, 44); uzak = new Solucan(3.3, 52);
   beyaz = new T.Mesh(new T.ConeGeometry(.34, .55, 4), new T.MeshBasicMaterial({ color: new T.Color(1.6, 1.6, 1.5) })); beyaz.geometry.rotateX(Math.PI); S.add(beyaz);   // çocuğun motorunu gösteren işaret
   boyut(); addEventListener('resize', boyut); renkSec(secili); $('#yukle').hidden = true; goster('#menu'); sesYukle(); requestAnimationFrame(dongu);
-  if (location.search.includes('dene')) window.DENE = { soru, kur: () => { kur(); noktalar(); }, hizOlc, yuk, motorlar, kalite, AYARG, T, K, adim, ciz, bilgi: () => ({ durum, d: ben.d, x: ben.x, v: ben.v, turbo: ben.turbo, carp: ben.carp, Q: soru.Q, ilkte: soru.ilkte, sol, sira: sirala().indexOf(ben) + 1, kilit: soru.kilit, cizim: cz, kalite }), git: x => hedefX = x, engeller: () => engeller, soruSec, solucanCikar, yakin };
+  if (location.search.includes('dene')) window.DENE = { soru, kur: () => { kur(); noktalar(); }, surdur: () => { durum = 'yaris'; }, hepsi: () => ({ ben, rakip }), hizOlc, yuk, motorlar, kalite, AYARG, T, K, adim, ciz, bilgi: () => ({ durum, d: ben.d, x: ben.x, v: ben.v, turbo: ben.turbo, carp: ben.carp, Q: soru.Q, ilkte: soru.ilkte, sol, sira: sirala().indexOf(ben) + 1, kilit: soru.kilit, cizim: cz, kalite }), git: x => hedefX = x, engeller: () => engeller, soruSec, solucanCikar, yakin };
 }).catch(e => { console.error(e); $('#yukle').hidden = true; $('#hata').hidden = false; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
