@@ -84,7 +84,7 @@ function sec(i) {
   fx.turbo(); setTimeout(() => { if (rampa !== r || r.sec >= 0) $('#kart').hidden = true; }, 1100); for (let k = 0; k < 10; k++) toz(x + (k % 2 ? IZ : -IZ), .2, -d + DIN, 2, 1.3, 3, 9);
 }
 const serit = a => [0, 1, 2].reduce((m, i) => Math.abs(SERIT[i] - a) < Math.abs(SERIT[m] - a) ? i : m, 0);
-const seritEkran = px => { const q = [0, 1, 2].map(i => V(SERIT[i], 13.4, -(rampa.d + RB + 2.2)).project(K).x * .5 + .5); return [0, 1, 2].reduce((m, i) => Math.abs(q[i] - px) < Math.abs(q[m] - px) ? i : m, 0); };
+const seritEkran = px => { const q = [0, 1, 2].map(i => V(SERIT[i], 1.6, -(rampa.d + RB * .3)).project(K).x * .5 + .5); return [0, 1, 2].reduce((m, i) => Math.abs(q[i] - px) < Math.abs(q[m] - px) ? i : m, 0); };      // ölçü rampanın yakın yüzü: orta şerit parmak için geniş kalır, uzaktaki tabelaya basmak da aynı rampayı seçer
 
 /* ---------- atlayış ---------- */
 function ucur(r) {
