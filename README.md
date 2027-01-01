@@ -2,6 +2,11 @@
 
 Küçük çocuklar için uçan motor yarışı: arada çıkan toplama ve çıkarma sorularını bilince yarış sürer (10'a kadar).
 
+İki oyun var, açılış ekranındaki resimden geçilir:
+
+- **Çöl Yarışı**: çölde uçan motor yarışı.
+- **Gökyüzü Jeti** (`jet.html`): gün batımında kanyon, orman, şehir, deniz ve fırtına bulutlarının içinden jet uçuşu. Parmağını gezdir, jet oraya uçar; robotları kendisi vurur, sorular bilinince füzeler fırlar.
+
 Oyna: https://mcagil057-ui.github.io/col-yarisi/
 
 iPhone ya da iPad'de: Safari ile aç → Paylaş → Ana Ekrana Ekle. Bir kez açılınca internetsiz çalışır.

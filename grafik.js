@@ -26,7 +26,7 @@ const gecis = (fs, u = {}) => new T.ShaderMaterial({ uniforms: Object.fromEntrie
 function gec(m, hedef) { tamAg.material = m; R.setRenderTarget(hedef); R.render(tamS, tamKam); }
 
 /* ---------- 7. gökyüzü: Rayleigh + Mie saçılması, bir kez hesaplanıp dokuya yazılır ---------- */
-const GOK_FS = `uniform vec3 uG;
+export const GOK_FS = `uniform vec3 uG;
 const float RD=6371e3, RA=6451e3; const vec3 BR=vec3(5.8e-6,13.5e-6,33.1e-6); const vec3 BMs=vec3(17e-6,16e-6,13.5e-6), BMe=vec3(18.5e-6,20e-6,22e-6);
 float kes(vec3 o, vec3 y, float r){ float b=dot(o,y); return -b+sqrt(max(0.,b*b-dot(o,o)+r*r)); }
 vec2 yog(vec3 p){ float h=max(0.,length(p)-RD); return vec2(exp(-h/8000.),exp(-h/1400.)); }

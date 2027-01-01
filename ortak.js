@@ -1,0 +1,99 @@
+/* İki modun ortak parçaları: konuşma, efekt sesleri, soru ekranı */
+export const $ = s => document.querySelector(s);
+export const rast = (a, b) => a + Math.random() * (b - a);
+export const tam = (a, b) => Math.floor(rast(a, b + 1));
+export const sinir = (x, a, b) => Math.max(a, Math.min(b, x));
+export const karistir = a => { for (let i = a.length - 1; i > 0; i--) { const j = tam(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+export const bekle = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- konuşma (Osman) ---------- */
+const SESLER = ['n1','n2','n3','n4','n5','n6','n7','n8','n9','n10','arti','eksi','kaceder','olsun','ovgu2','ovgu3','ovgu4','ovgu5'];
+const kaynak = {};
+export const sesYukle = () => SESLER.forEach(async a => { try { const r = await fetch('ses/' + a + '.mp3'); if (!r.ok) throw 0; kaynak[a] = URL.createObjectURL(await r.blob()); } catch (e) {} });
+const calar = new Audio(); let soz = 0;
+export function sus() { soz++; calar.pause(); }
+function cal(ad) {
+  return new Promise(bit => {
+    let t; const son = () => { clearTimeout(t); if (calar.onended === son) calar.onended = calar.onerror = null; bit(); };
+    calar.onended = calar.onerror = son;
+    calar.src = kaynak[ad] || 'ses/' + ad + '.mp3';
+    t = setTimeout(son, 5000);                 // ses takılırsa oyun durmasın
+    calar.play().catch(() => { clearTimeout(t); t = setTimeout(son, calar.onended === son ? 600 : 0); });
+  });
+}
+export async function de(...adlar) { sus(); const ben = soz; for (const a of adlar) { await cal(a); if (ben !== soz) return false; } return true; }
+
+/* ---------- efekt sesleri ---------- */
+export let ac, motorSes, motorOsc;
+export function sesAc(alcak = 320) {
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      motorOsc = ac.createOscillator(); motorOsc.type = 'sawtooth'; motorOsc.frequency.value = 60;
+      const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = alcak;
+      motorSes = ac.createGain(); motorSes.gain.value = 0;
+      motorOsc.connect(f).connect(motorSes).connect(ac.destination); motorOsc.start();
+    }
+    ac.resume();
+  } catch (e) { ac = null; }
+}
+export function bip(f0, f1, s, tur = 'square', g = .06, gec = 0) {
+  if (!ac) return;
+  const o = ac.createOscillator(), k = ac.createGain(), t = ac.currentTime + gec;
+  o.type = tur; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + s);
+  k.gain.setValueAtTime(g, t); k.gain.exponentialRampToValueAtTime(.001, t + s);
+  o.connect(k).connect(ac.destination); o.start(t); o.stop(t + s);
+}
+export const fx = {
+  carp: () => bip(180, 50, .3, 'square', .09), turbo: () => bip(200, 900, .5, 'sawtooth', .05),
+  gurle: () => bip(70, 32, 1.3, 'sawtooth', .16), dogru: () => [523, 659, 784, 1047].forEach((f, i) => bip(f, f, .18, 'triangle', .13, i * .08)),
+  yanlis: () => bip(260, 170, .3, 'triangle', .13), dur: () => bip(700, 300, .25, 'triangle', .13),
+};
+
+/* ---------- soru ekranı: doğru cevap gelmeden kapanmaz ---------- */
+export const soru = { ilkte: 0, durakNo: 0, sayi: 2, enBuyuk: 10, acik: false, get Q() { return Q; }, get kilit() { return kilit; } };
+let sorulan = [], tekrarSor = [], bitince = null;
+export function soruSec() {
+  if (!kacinci && tekrarSor.length && Math.random() < .6) return tekrarSor.shift();                   // zorlandığı soru geri gelir
+  const kolay = soru.ilkte < 1 && soru.durakNo <= 2 ? 5 : soru.enBuyuk; let q;
+  for (let i = 0; i < 40; i++) {
+    if (Math.random() < .55) { const c = tam(2, kolay), a = tam(1, c - 1); q = { a, b: c - a, i: '+', c }; }
+    else { const a = tam(2, kolay), b = tam(1, a - 1); q = { a, b, i: '-', c: a - b }; }
+    q.k = q.a + q.i + q.b; if (!sorulan.includes(q.k)) break;
+  }
+  sorulan.push(q.k); if (sorulan.length > 14) sorulan.shift(); return q;
+}
+let kacinci = 0, Q = null, kilit = false, no = 0;
+export function soruAc(bitti) { bitince = bitti; soru.acik = true; kacinci = 0; fx.dur(); $('#soru').hidden = false; soruGoster(); }
+export const oku = () => de('n' + Q.a, Q.i === '+' ? 'arti' : 'eksi', 'n' + Q.b, 'kaceder');
+function soruGoster() {
+  Q = { ...soruSec(), yanlis: 0 }; kilit = false; const p = $('#soru>div'); p.style.animation = 'none'; p.offsetWidth; p.style.animation = '';
+  $('#islem').innerHTML = `<span class="a">${Q.a}</span><span>${Q.i === '+' ? '+' : '−'}</span><span class="b">${Q.b}</span><span>=</span><span class="so">?</span>`;
+  const g = (n, s, git = 0) => `<div class="grup ${n < 5 ? 'az' : ''}" style="--n:${n}">` + [...Array(n)].map((_, i) => i >= n - git ? '<span class="kt"></span>' : `<button class="kt ${s}" aria-label="Kutu"></button>`).join('') + '</div>';
+  $('#nesne').innerHTML = Q.i === '+' ? g(Q.a, 'a') + g(Q.b, 'b') : g(Q.a, 'a', Q.b);
+  if (Q.i === '-') { const q = Q; document.querySelectorAll('#nesne span.kt').forEach((e, i) => setTimeout(() => { if (q === Q) e.classList.add('git'); }, 700 + i * 160)); }
+  const s = new Set([Q.c]); for (const f of karistir([-1, 1, 2, -2, 3, -3, 4, 5])) if (s.size < 4 && Q.c + f >= 1 && Q.c + f <= soru.enBuyuk) s.add(Q.c + f);
+  $('#cevap').innerHTML = [...s].sort((a, b) => a - b).map(x => `<button class="cev kutu" data-x="${x}">${x}</button>`).join('');
+  no = 0; document.querySelectorAll('button.kt').forEach(b => b.onclick = () => { if (kilit || b.textContent) return; sayKutu(b); });
+  document.querySelectorAll('.cev').forEach(b => b.onclick = () => cevapla(b)); oku();
+}
+function sayKutu(b) { b.textContent = ++no; b.classList.add('say'); setTimeout(() => b.classList.remove('say'), 350); return de('n' + no); }
+async function cevapla(b) {
+  if (kilit || b.classList.contains('yan')) return; const q = Q; kilit = true;
+  if (+b.dataset.x === q.c) {
+    b.classList.add('dog'); const so = $('#islem .so'); so.textContent = q.c; so.classList.add('tm'); fx.dogru();
+    if (!q.yanlis) soru.ilkte += 1 / soru.sayi; else { soru.ilkte += .35 / soru.sayi; tekrarSor.push({ a: q.a, b: q.b, i: q.i, c: q.c, k: q.k }); }
+    await Promise.race([de(q.yanlis > 1 ? 'ovgu5' : 'ovgu' + tam(2, 4)), bekle(2600)]); await bekle(150); if (!soru.acik) return;
+    if (++kacinci < soru.sayi) soruGoster(); else { $('#soru').hidden = true; Q = null; soru.acik = false; bitince(); }
+  } else {                                     // yanlışta ceza yok: kutuları birlikte say, sonra yeniden dene
+    q.yanlis++; b.classList.add('yan', 'sal'); fx.yanlis(); await de('olsun');
+    no = 0; const kt = [...document.querySelectorAll('button.kt')]; kt.forEach(k => k.textContent = '');
+    for (const k of kt) { if (Q !== q) return; await sayKutu(k); await bekle(130); }
+    kilit = false;
+  }
+}
+$('#tekrar').onclick = () => { if (!kilit) oku(); };
+
+export const yildizlar = (n, dolu) => [...Array(n)].map((_, i) => `<svg class="${i < dolu ? 'v' : ''}" viewBox="0 0 24 24"><path d="M12 1l3.300 7.200 7.700.900-5.700 5.300 1.500 7.800L12 18.300 5.200 22.200l1.500-7.800L1 9.100l7.700-.900z"/></svg>`).join('');
+for (const t of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(t, e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sus(); ac && ac.suspend(); } else { ac && ac.resume(); if (soru.acik && !kilit) oku(); } });
