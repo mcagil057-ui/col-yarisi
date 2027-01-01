@@ -1,5 +1,6 @@
 /* Canavar Kamyon: oyun kuralları. Görüntü kamyon-goruntu.js içinde. İleri = -z, d = yol boyunca metre. */
 import * as T from './three.module.min.js';
+import { nesne, nesneAdim } from './kamyon-nesne.js';
 import { S, K, SERIT, RB, RY, TB, rampaYuk, tumYuk, yum, yukle, kamyonYap, rampaYap, tumsekYap, bitisYap, aracCiz, esyaCiz, cubukCiz, parca, toz, konfeti, havai, goruntu, boyut as grBoyut, hizOlc, kalite } from './kamyon-goruntu.js';
 import { $, rast, tam, sinir, karistir, bekle, sesYukle, sus, de, sesAc, motorSes, motorOsc, bip, fx, soru, soruSec, soruTekrar, yildizlar, kapat } from './ortak.js';
 
@@ -15,7 +16,7 @@ const AYAR = {
 const RENK = ['#e0401c', '#1f6feb', '#ffb81f', '#1f9d55', '#9a45cc', '#f1ece0'], XS = 8.2, DUR = 12, G0 = AYAR.yercekimi, IZ = 1.6, DIN = 1.75, MER = 2.05;
 const V = (a, b, c) => new T.Vector3(a, b, c);
 let durum = 'menu', zaman = 0, d = 0, v = 0, x = 0, hx = 0, dogru = 0, ezilen = 0, taklaS = 0, secili = 0, kam, cosk = .2, sars = 0, bitD = 0, bitG = null, bitZ = 0, havaiZ = 0, menuA = 0, nit = 0, yakit = 1, yakitY = -1;
-let y = 0, vy = 0, yun = 0, wy = 0, yat = 0, wr = 0, sap = 0, don = 0, hava = null, vurus = 0;      // gövde: yükseklik, öne-arkaya ve yana yatış; hava = uçuş bilgisi
+let y = 0, vy = 0, yun = 0, wy = 0, yat = 0, wr = 0, sap = 0, don = 0, hava = null, vurus = 0, hizX = 0;      // gövde: yükseklik, öne-arkaya ve yana yatış; hava = uçuş bilgisi
 const tek = [0, 1, 2, 3].map(i => ({ x: i % 2 ? IZ : -IZ, z: i < 2 ? DIN : -DIN, c: 0, h: 0 }));
 let araclar = [], esya = [], yildiz = [], tumsek = [], rampa = null, eski = null;
 try { secili = sinir(+localStorage.getItem('col-yarisi-renk') || 0, 0, 5); } catch (e) {}
@@ -28,8 +29,8 @@ function doldur(a, b) {                        // inişten sonraki serbest böl�
   let q = a, i = tam(0, 3); while (q < b) { const k = i++ % 4, s = SERIT[tam(0, 2)];
     if (k === 0) { const u = karistir([...SERIT]); arac('araba', u[0], q); arac('araba', u[1], q); arac('araba', u[0], q + 5.5); yildiz.push({ x: u[2], y: 2.2, d: q + 2 }); q += 24; }
     else if (k === 1) { const h = rast(1.1, 1.5); tumsek.push({ x: s, d: q + TB / 2, w: 3.3, h, g: tumsekYap(s, q + TB / 2, 3.3, h) }); for (let j = 0; j < 3; j++) yildiz.push({ x: s, y: 3.3 + (j === 1 ? .9 : .2), d: q + 7 + j * 4 }); q += 27; }
-    else if (k === 2) { for (let r = 0; r < 3; r++) for (let j = 0; j < 3 - r; j++) esya.push({ tur: 'kutu', x: s + (j - (2 - r) / 2) * 1.4, y: .65 + r * 1.3, d: q, a: 0, b: rast(-.1, .1), c: 0, R: .65 }); q += 20; }
-    else { for (let j = 0; j < 4; j++) esya.push({ tur: 'varil', x: s + (j % 2 ? 1 : -1) * .75, y: .8, d: q + (j >> 1) * 1.6, a: 0, b: 0, c: 0, R: .6 }); arac('araba', s > 0 ? s - 5 : s + 5, q + 3); q += 22; } }
+    else if (k === 2) { for (let r = 0; r < 3; r++) for (let j = 0; j < 3 - r; j++) esya.push(nesne('kutu', s + (j - (2 - r) / 2) * 1.4, .65 + r * 1.3, q, rast(-.03, .03))); q += 20; }
+    else { for (let j = 0; j < 4; j++) esya.push(nesne('varil', s + (j % 2 ? 1 : -1) * .75, .8, q + (j >> 1) * 1.6)); arac('araba', s > 0 ? s - 5 : s + 5, q + 3); q += 22; } }
 }
 function rampaKoy(d0, tekrar) {
   const g = rampaYap(d0); rampa = { g, d: d0, Q: null, l: null, kapali: [], sec: -1, soruldu: false };
@@ -42,10 +43,13 @@ function kur() {
 }
 
 /* ---------- yer yüksekliği: rampa, tümsek ve (ezildikçe alçalan) araçlar ---------- */
-function yerY(a, b) {
+function zemY(a, b) {                          // yalnız rampa ve tümsek
   let h = 0; for (const r of [rampa, eski]) if (r && b > r.d && b < r.d + RB) for (const s of SERIT) if (Math.abs(a - s) < 2.5) h = Math.max(h, rampaYuk((b - r.d) / RB));
   for (const t of tumsek) { const u = (b - t.d) / TB + .5; if (u > 0 && u < 1 && Math.abs(a - t.x) < t.w) h = Math.max(h, tumYuk(u, t.h) * yum(t.w, t.w - 1.6, Math.abs(a - t.x))); }
-  for (const o of araclar) { const e = Math.abs(b - o.d), f = Math.abs(a - o.x); if (e < o.E + 1.3 && f < o.B + .3) { const H = o.Y * (.58 - .22 * o.ez), q = sinir((e - o.E) / 1.3, 0, 1), p = sinir((f - o.B) / .3, 0, 1); h = Math.max(h, (H - 1 + Math.sqrt(1 - q * q)) * (1 - p)); } } return h;      // 1 m yarıçaplı teker kenardan tırmanır
+  return h;
+}
+function yerY(a, b) {
+  let h = zemY(a, b); for (const o of araclar) { const e = Math.abs(b - o.d), f = Math.abs(a - o.x); if (e < o.E + 1.3 && f < o.B + .3) { const H = o.Y * (.58 - .22 * o.ez), q = sinir((e - o.E) / 1.3, 0, 1), p = sinir((f - o.B) / .3, 0, 1); h = Math.max(h, (H - 1 + Math.sqrt(1 - q * q)) * (1 - p)); } } return h;      // 1 m yarıçaplı teker kenardan tırmanır
 }
 const ayak = t => { const c = Math.cos(sap), q = Math.sin(sap); return yerY(x + t.x * c - t.z * q, d + t.x * q + t.z * c); };      // tekerin dönmüş kamyondaki gerçek yeri
 function ezMi(dt) {
@@ -101,16 +105,16 @@ function indi() {
 function fizik(h) {
   const q = rampa, soruVar = q && q.Q && !soru.kapali, dOnce = d;
   let hv = nit ? AYAR.nitro : AYAR.hiz; if (durum === 'bitis') hv = 0;
-  if (q && !hava) { const kal = q.d - DUR - d; if (soruVar && q.sec < 0) { hv = Math.min(hv, kal > .15 ? Math.sqrt(2 * 13 * Math.max(0, kal)) + .25 : 0); if (kal <= .15) v = 0; if (v > hv) v = hv; } else if (kal < 24) hv = soruVar && !q.iyi ? AYAR.kucuk : AYAR.buyuk + 2; if (kal < 14 && (!soruVar || q.sec >= 0)) hx = SERIT[soruVar ? q.sec : serit(hx)]; }
+  if (q && !hava) { const kal = q.d - DUR - d; if (soruVar && q.sec < 0) { hv = Math.min(hv, kal > .15 ? Math.sqrt(2 * 13 * Math.max(0, kal)) + .25 : 0); if (kal <= .15) v = 0; if (v > hv) v = hv; } else if (kal < 24) hv = soruVar && !q.iyi ? AYAR.kucuk : AYAR.buyuk + 2; if (kal < 14 && (!soruVar || q.sec >= 0)) { if (q.yol === undefined || kal > 8) q.yol = soruVar ? q.sec : serit(hx); hx = SERIT[q.yol]; } }      // rampaya yaklaşınca şerit kilitlenir
   const iv = durum === 'bitis' ? 11 : hv > 27 ? 23 : 13; if (nit) { nit = Math.max(0, nit - h); } else yakit = Math.min(1, yakit + h / AYAR.nitroDol); if (!hava) v += sinir(hv - v, -iv * h * 1.4, iv * h); d += v * h;
-  const ex = x; if (!hava) { const vi = sinir((hx - x) * 10, -24, 24) * sinir(v / 9, 0, 1); vxx += (vi - vxx) * (1 - Math.exp(-h * 32)); x = sinir(x + vxx * h, -XS, XS); } else vxx = 0; const vx = (x - ex) / h;      // ağır araç: yana hızı sınırlı ve yumuşak başlar
+  const ex = x; if (!hava) { const vi = sinir((hx - x) * 10, -24, 24) * sinir(v / 9, 0, 1); vxx += (vi - vxx) * (1 - Math.exp(-h * 32)); x = sinir(x + vxx * h, -XS, XS); } else vxx = 0; const vx = (x - ex) / h; hizX = vx;      // ağır araç: yana hızı sınırlı ve yumuşak başlar
   sap += (sinir(Math.atan2(-vx, Math.max(8, v)), -.5, .5) - sap) * Math.min(1, h * 11); don -= (hava ? 20 : v) * h;
   if (hava) {
     hava.t += h; y += vy * h; vy -= G0 * h; const u = sinir(hava.t / hava.sure, 0, 1), k = yum(.10, .86, u);
     yun = hava.iyi ? hava.yun0 * (1 - yum(0, .25, u)) + k * Math.PI * 2 * hava.tak + .0 : hava.yun0 * (1 - 1.3 * u); if (hava.yan) { hava.yanT = Math.min(1, hava.yanT + h / .95); yat = hava.yan * yum(0, 1, hava.yanT) * Math.PI * 2; }
     for (const t of tek) t.c += (-.46 - t.c) * Math.min(1, h * 7); const yr = vy < 0 && u > .55 ? Math.max(...tek.map(t => ayak(t))) + .46 : 0; if (y <= yr) { y = yr; indi(); } return;      // sarkan teker yere değdiği an
   }
-  const rr = q && d + DIN > q.d && d < q.d + RB ? q : null;
+  const rr = q && d + DIN > q.d ? q : null;      // hızlıyken tepeyi bir adımda geçse de mutlaka fırlar
   for (const t of tek) { t.h = ayak(t); }
   if (rr) {                                    // rampada gövde yüzeye yapışır, tepede fırlar
     const on = d + DIN > rr.d + RB ? rampaYuk(1) + (d + DIN - rr.d - RB) * .546 : tek[0].h, ar = tek[2].h, hy = (on + ar) / 2, hp = Math.atan2(on - ar, 2 * DIN), k = 1 - Math.exp(-h * (26 + 110 * yum(rr.d - 1, rr.d + 3, d))); y += (hy - .2 - y) * k; yun += (hp - yun) * k; yat *= 1 - k; vy = wy = wr = 0; for (const t of tek) t.c = .2;
@@ -122,8 +126,7 @@ function fizik(h) {
   ezMi(h);
 }
 function nesneler(h) {
-  const on = d + 2.9, ar = d - 2.9; for (const o of esya) { if (!o.hz) { if (o.d < on + .5 && o.d > ar && Math.abs(o.x - x) < 2.2 + o.R * .6 && o.y > y - .7 && o.y < y + 3.4) { o.hz = 1; o.vx = (o.x - x) * 3 + rast(-3, 3); o.vy = rast(5, 11); o.vd = v * rast(1.05, 1.5); o.wa = rast(-9, 9); o.wc = rast(-9, 9); cosk = Math.min(1, cosk + .05); bip(rast(200, 320), 70, .16, 'square', .05); toz(o.x, o.y, -o.d, 4, .7, 3, -v * .5); for (const e of esya) if (!e.hz && e !== o && Math.abs(e.d - o.d) < 2.2 && Math.abs(e.x - o.x) < 2 && e.y >= o.y) { e.hz = 1; e.vx = rast(-4, 4); e.vy = rast(3, 8); e.vd = v * rast(.8, 1.2); e.wa = rast(-7, 7); e.wc = rast(-7, 7); } } continue; }
-    if (o.uyu) continue; o.vy -= 20 * h; o.x += o.vx * h; o.y += o.vy * h; o.d += o.vd * h; o.a += o.wa * h; o.c += o.wc * h; if (o.y < o.R) { o.y = o.R; const g = Math.abs(o.vy); o.vy = g > 2 ? g * .42 : 0; const s = Math.exp(-h * (g > 2 ? 40 : 4)); o.vx *= s; o.vd *= s; o.wa *= s; o.wc *= s; if (!o.vy && Math.abs(o.vd) < .2) o.uyu = 1; } if (Math.abs(o.x) > 10.3) { o.x = Math.sign(o.x) * 10.3; o.vx *= -.5; } }
+  nesneAdim(esya, h, { x, y, d, v, vx: hizX, vy, sap, hava: !!hava }, araclar, zemY, (o, hiz, ilk) => { const g = sinir(hiz / 20, .15, 1); if (ilk) cosk = Math.min(1, cosk + .05); bip(rast(200, 320), 70, .16, 'square', .05 * g); toz(o.x, o.y, -o.d, ilk ? 4 : 2, .7, 3, -v * .5); });
   for (const o of yildiz) if (!o.al && Math.abs(o.d - d) < 2.6 && Math.abs(o.x - x) < 2.6 && Math.abs(o.y - y - 1.9) < 2.8) { o.al = 1; cosk = Math.min(1, cosk + .1); [880, 1175, 1568].forEach((f, i) => bip(f, f, .12, 'triangle', .09, i * .05)); for (let i = 0; i < 14; i++) parca(o.x, o.y, -o.d, { k: 2, vx: rast(-6, 6), vy: rast(-3, 8), vz: rast(-6, 6) - v * .8, b: .28, bu: .3, s: rast(.3, .7), r: [7, 4.4, .9], g: 8, al: 1 }); }
 }
 /* egzozdan alev: nitroda ve büyük atlayışın başında */
@@ -219,7 +222,7 @@ function dongu(t) {
 function menuKur() { temizle(); d = 60; x = y = 0; arac('araba', -5.6, 62, 1.2); arac('araba', -4.4, 52.5, .3); araclar.forEach(o => o.ez = o.hedef = 1); arac('otobus', -8.6, 53, Math.PI / 2); arac('araba', 3.4, 50, .2); }
 yukle($('#c'), o => $('#dolu').style.width = o * 100 + '%').then(() => {
   kam = kamyonYap(RENK[secili]); menuKur(); boyut(); addEventListener('resize', boyut); renkSec(secili); $('#yukle').hidden = true; goster('#menu'); sesYukle(); requestAnimationFrame(dongu);
-  if (location.search.includes('dene')) window.DENE = { T, K, S, kalite, AYAR, soru, kapat, adim, ciz, sec, nitroBas, yerY, kamyon: kam, yanTakla, kur, konfeti, havai, git: a => { hx = sinir(a, -XS, XS); }, koy: (D, o = {}) => { d = D; v = o.v ?? AYAR.hiz; x = hx = o.x ?? 0; }, baslat: () => { kur(); durum = 'surus'; kIlk = 1; goster('#ust'); }, araclar: () => araclar, yildiz: () => yildiz, tumsek: () => tumsek, tek, seritEkran,
-    bilgi: () => ({ durum, d, x, y, v, vy, yun, yat, hx, nit, yakit, dogru, ezilen, takla: taklaS, hava: hava && { ...hava }, bitD, cosk, cizim: cz, kalite, ilkte: soru.ilkte, kapali: soru.kapali, rampa: rampa && { d: rampa.d, l: rampa.l, Q: rampa.Q, sec: rampa.sec, soruldu: rampa.soruldu, kapali: rampa.kapali } }) };
+  if (location.search.includes('dene')) window.DENE = { T, K, S, kalite, AYAR, soru, kapat, adim, ciz, sec, nitroBas, yerY, kamyon: kam, yanTakla, kur, konfeti, havai, git: a => { hx = sinir(a, -XS, XS); }, koy: (D, o = {}) => { d = D; v = o.v ?? AYAR.hiz; x = hx = o.x ?? 0; }, baslat: () => { kur(); durum = 'surus'; kIlk = 1; goster('#ust'); }, araclar: () => araclar, esya: () => esya, zemY, yildiz: () => yildiz, tumsek: () => tumsek, tek, seritEkran,
+    bilgi: () => ({ durum, d, x, y, v, vy, yun, yat, sap, hx, nit, yakit, dogru, ezilen, takla: taklaS, hava: hava && { ...hava }, bitD, cosk, cizim: cz, kalite, ilkte: soru.ilkte, kapali: soru.kapali, rampa: rampa && { d: rampa.d, l: rampa.l, Q: rampa.Q, sec: rampa.sec, soruldu: rampa.soruldu, kapali: rampa.kapali } }) };
 }).catch(e => { console.error(e); $('#yukle').hidden = true; $('#hata').hidden = false; });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

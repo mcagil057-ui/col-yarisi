@@ -14,7 +14,7 @@ const AYAR = {
   nitroSure: 2.8, nitroDol: 7,                 // nitro kaç saniye sürer, kaç saniyede yeniden dolar
 };
 const RENK = ['#e0401c', '#1f6feb', '#ffb81f', '#1f9d55', '#9a45cc', '#f1ece0'], XS = 17, YA = -8, YU = 13;
-let durum = 'menu', zaman = 0, d = 0, v = 0, x = 0, y = 0, hx = 0, hy = 0, yat = 0, bur = 0, turbo = 0, sars = 0, durakNo = 0, vurulan = 0, secili = 0, jet, buhar = 0, menuD = Dn(4060), nit = 0, yakit = 1, yakitY = -1, sim = 0, simD = 0, kx = 0, ky = 0, atis = 0, bitZ = 0;
+let durum = 'menu', zaman = 0, d = 0, v = 0, x = 0, y = 0, hx = 0, hy = 0, yat = 0, bur = 0, turbo = 0, sars = 0, durakNo = 0, vurulan = 0, secili = 0, jet, buhar = 0, buharT = 0, menuD = Dn(4060), nit = 0, yakit = 1, yakitY = -1, sim = 0, simD = 0, kx = 0, ky = 0, atis = 0, bitZ = 0;
 try { secili = sinir(+localStorage.getItem('col-yarisi-renk') || 0, 0, 5); } catch (e) {}
 const V = (a, b, c) => new T.Vector3(a, b, c), yer = (dd, a, b, o = V()) => o.set(cx(dd) + a, irtifa(dd) + b, -dd);
 
@@ -54,7 +54,7 @@ function adim(dt) {
   if (durum === 'bitis') { hx = 0; hy = 2; bitZ += dt; } turbo = Math.max(0, turbo - dt); nit = Math.max(0, nit - dt); if (!nit) yakit = Math.min(1, yakit + dt / AYAR.nitroDol); v += ((nit ? AYAR.nitro : turbo ? AYAR.turbo : AYAR.hiz) - v) * Math.min(1, dt * (nit ? 3.4 : turbo ? 2.4 : 1.2)); d += v * dt;
   const ex = x, ey = y, yk = 1 - Math.exp(-dt * (durum === 'bitis' ? 3 : 14)); x += (hx - x) * yk; y += (hy - y) * yk; const sl = (cx(d + 12) - cx(d - 12)) / 24, sl2 = (cx(d + 60) - cx(d)) / 60 - (cx(d) - cx(d - 60)) / 60;
   yat += (sinir(-(x - ex) / dt * .045 - sl2 * 4.5, -1.15, 1.15) - yat) * Math.min(1, dt * 8); bur += (sinir((y - ey) / dt * .022 + (irtifa(d + 20) - irtifa(d - 20)) / 40 * .9, -.5, .6) - bur) * Math.min(1, dt * 5);
-  const ses = turbo > .25 && v > 104 ? 1 : 0; if (ses && buhar < .05) bip(60, 28, .9, 'sawtooth', .14); buhar += (ses * (.8 + .2 * Math.sin(zaman * 23)) - buhar) * Math.min(1, dt * (ses ? 6 : 2.5));
+  const ses = turbo > .25 && v > 104 ? 1 : 0; if (ses && buhar < .05) bip(60, 28, .9, 'sawtooth', .14); buharT = ses ? buharT + dt : 0; buhar += (ses * (.10 + .55 * Math.exp(-buharT * 4.5)) - buhar) * Math.min(1, dt * (ses ? 10 : 4));
   yer(d, x, y, jet.g.position); const jp = jet.g.position; if (pl(d) > 3750 && pl(d) < 4560 && jp.y < 15 && Math.random() < dt * 50) parca(jp.x + rast(-3, 3), .6, jp.z + 12, { vx: rast(-7, 7), vy: rast(4, 11), b: rast(.8, 1.5), bu: 3, s: rast(.6, 1.1), r: [.62, .60, .62], al: .42, kal: -9 });
   if (durum === 'ucus') {
     atis -= dt; const yolda = h => mermiler.reduce((n, m) => n + (m.h === h), 0), he = atis <= 0 && hedefler.find(h => h.can && h.d > d + 14 && h.d < d + AYAR.menzil && Math.abs(h.x - x) < AYAR.nisanX && Math.abs(h.y - y) < AYAR.nisanY && yolda(h) < 6);   // mermisi yolda olanı bırakır, sıradakine geçer
