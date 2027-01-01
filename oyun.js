@@ -49,7 +49,7 @@ let ben, rakip, engeller = []; const pist = new T.Group(); S.add(pist);
 function kur() {
   pist.traverse(o => { if (o.isMesh && o.geometry.type === 'PlaneGeometry') o.geometry.dispose(); }); pist.clear(); engeller = []; solucanBit(); solSay = 0; durakNo = 0; soru.ilkte = 0; soru.sayi = AYAR.soruSayisi; soru.enBuyuk = AYAR.enBuyuk; hedefX = 0; bitenler = []; sonrakiSol = 130;
   const kalan = karistir(RENK.map((_, i) => i).filter(i => i !== secili));
-  const kur1 = (no, x, d, o) => ({ m: motorlar[no], no, x, d, v: 0, hx: x, yat: 0, carp: 0, turbo: 0, faz: rast(0, 9), bitti: 0, ...o });
+  const kur1 = (no, x, d, o) => ({ m: motorlar[no], no, x, d, v: 0, hx: x, yat: 0, vx: 0, it: 0, carp: 0, turbo: 0, faz: rast(0, 9), bitti: 0, ...o });
   ben = kur1(secili, 0, 0, { ben: true });
   rakip = kalan.map((no, i) => kur1(no, [-4.4, 4.4, -2.4, 2.4, 0][i], [2, 2, 7, 7, 10][i], { tempo: [-1, -.5, 0, .5, 1][i], usta: [.3, .4, .5, .6, .7][i] }));
   for (let d = 90; d < AYAR.yol - 60; d += rast(28, 42)) {
@@ -76,12 +76,13 @@ function surus(m, dt) {
     m.hx = sinir(m.hx, -W + .8, W - .8);
   }
   m.v += (hv - m.v) * Math.min(1, dt * (m.turbo ? 5 : 2.6)); m.d += m.v * dt;
-  const eski = m.x; m.x += (m.hx - m.x) * Math.min(1, dt * (m.ben ? 8 : 3.4)); m.yat += (sinir((m.x - eski) / dt * -.05, -.6, .6) - m.yat) * Math.min(1, dt * 9);
+  const [tut, en, yum] = m.ben ? [11, 24, 34] : [3.6, 9, 9], kv = sinir((m.hx - m.x) * tut, -en, en); m.vx += (kv - m.vx) * (1 - Math.exp(-dt * yum)); m.it = sinir(m.it * Math.exp(-dt * 5), -10, 10);      // yana hızı sınırlı; it: çarpışmadan kalan savrulma
+  m.x = sinir(m.x + (m.vx + m.it) * dt, -W, W); m.yat += (sinir((m.vx + m.it) * -.05, -.6, .6) - m.yat) * Math.min(1, dt * 9);
 }
 function carpisma(dt) {
   if (durum === 'yaris') {
   for (const e of engeller) {
-    const on = e.d - ben.d; if (e.vur || on > 2.4 || on < (e.tur === 'kaya' ? -.6 : -2.4)) continue;             // yanından geçilen taşa sonradan çarpılmaz
+    const on = e.d - ben.d; if (e.vur || on > 3.4 || on < -3.4) continue; if (e.tur === 'kaya' && siyir(ben, e, on)) continue; if (on > 2.4 || on < (e.tur === 'kaya' ? -.6 : -2.4)) continue;             // yanından geçilen taşa sonradan çarpılmaz
     if (Math.abs(e.x - ben.x) < (e.tur === 'kaya' ? 1.6 : 2)) {
       e.vur = true;
       if (e.tur === 'turbo') { ben.turbo = 1.3; fx.turbo(); } else { if (ben.turbo || ben.koru) { sarsinti = .12; fx.parca(); } else { ben.carp = .55; ben.koru = 2; sarsinti = .3; fx.carp(); } e.g.visible = false;   // hızlıyken taşı parçalar, yavaşlamaz
@@ -90,15 +91,24 @@ function carpisma(dt) {
   }
   if (sol && !sol.vur && !ben.koru && yakin.carpar(ben.x, yuk(ben.x, ben.d) + 1, -ben.d, .7)) { sol.vur = 1; ben.carp = .7; ben.koru = 2; ben.turbo = 0; sarsinti = .6; fx.carp(); toz(ben.x, yuk(ben.x, ben.d) + 1, -ben.d - 1, 20, 1.2, 6); hedefX = sol.x > 0 ? -3.5 : 3.5; }
   for (const r of rakip) {                      // rakip de taşa ve solucana çarpar, oktan hızlanır
-    if (r.bitti) continue; for (const e of engeller) if (Math.abs(e.d - r.d) < 1.6 && Math.abs(e.x - r.x) < 1.6) { if (e.tur === 'turbo') { if (r.ok !== e) { r.ok = e; r.turbo = 1.3; } } else if (!e.vur) { e.vur = true; e.g.visible = false; if (!r.turbo) r.carp = .55; if (Math.abs(r.d - ben.d) < 120) toz(e.x, yuk(e.x, e.d) + .8, -e.d, 24, 1.2, 8, [.42, .22, .13], .6); } }
+    if (r.bitti) continue; for (const e of engeller) { const on = e.d - r.d; if (on > 3.4 || on < -3.4 || (e.tur === 'kaya' && !e.vur && siyir(r, e, on))) continue; if (on > 2.4 || on < (e.tur === 'kaya' ? -.6 : -1.6) || Math.abs(e.x - r.x) >= 1.6) continue; if (e.tur === 'turbo') { if (r.ok !== e) { r.ok = e; r.turbo = 1.3; } } else if (!e.vur) { e.vur = true; e.g.visible = false; if (!r.turbo) r.carp = .55; if (Math.abs(r.d - ben.d) < 120) toz(e.x, yuk(e.x, e.d) + .8, -e.d, 24, 1.2, 8, [.42, .22, .13], .6); } }
     if (sol && !r.koru && Math.abs(sol.d - r.d) < 55 && yakin.carpar(r.x, yuk(r.x, r.d) + 1, -r.d, .5)) { r.carp = .7; r.koru = 2; r.turbo = 0; }
   }
   }
-  const hep = [ben, ...rakip]; for (let i = 0; i < 6; i++) for (let k = i + 1; k < 6; k++) {          // motorlar birbirinin içine girmez; çocuğun motoru itilmez
-    const a = hep[i], b = hep[k], dx = b.x - a.x, dd = b.d - a.d, ix = EN - Math.abs(dx), id = BOY - Math.abs(dd); if (ix <= 0 || id <= 0) continue; const pa = a.ben ? 0 : .5, pb = 1 - pa, q = Math.min(1, dt * 16);
-    if (ix / EN < id / BOY) { const y = Math.sign(dx) || 1, bx = b.x; b.x = sinir(b.x + y * ix * pb * q, -W, W); a.x = sinir(a.x - y * ix * pa * q, -W, W); if (Math.abs(b.x) >= W && b.x === bx) { const g = dd > 0 && !a.ben ? a : b; g.v = Math.min(g.v, 24); } }
-    else { const ar = dd > 0 ? a : b, on = dd > 0 ? b : a; const s = id * Math.min(1, dt * 5); if (ar.ben) { on.v = Math.min(AYAR.turbo, Math.max(on.v, ar.v + id * 2)); on.d += s; } else { ar.v = Math.min(ar.v, on.v - id * 2); ar.d -= s; } }
+  /* motorlar katıdır: iç içe geçen çift aynı adımda ayrılır. Çocuğun motoru yavaşlatılmaz; yalnız yandaki motor yol kenarına dayanınca yana daha fazla gidemez */
+  const hep = [ben, ...rakip]; for (let tur = 0; tur < 4; tur++) for (let i = 0; i < 6; i++) for (let k = i + 1; k < 6; k++) {
+    const a = hep[i], b = hep[k], dx = b.x - a.x, dd = b.d - a.d, ek = (a.ek ||= {}); let ix = EN - Math.abs(dx), id = BOY - Math.abs(dd); if (ix <= 0 || id <= 0) { if (!tur) ek[b.no] = 0; continue; } const yn = ek[b.no] ||= ix < id ? 1 : 2;      // ayrılma yönü temas bitene dek değişmez
+   
+    if (yn === 1) {                             // yan yana
+      ix = Math.min(ix, .1);      const y = Math.sign(dx) || (k % 2 ? 1 : -1), pa = a.ben ? 0 : .5, hiz = (a.vx + a.it - b.vx - b.it) * y; b.x += y * ix * (1 - pa); a.x -= y * ix * pa; if (hiz > 0) { b.it += y * hiz * (1 - pa) * 1.1; a.it -= y * hiz * pa * 1.1; }
+      for (const [m, o, q] of [[a, b, -y], [b, a, y]]) if (Math.abs(m.x) > W) { const f = Math.abs(m.x) - W; m.x = Math.sign(m.x) * W; m.it = 0; o.x = sinir(o.x - q * f, -W, W); if (o.vx * q > 0) o.vx = 0; }
+    } else {                                    // arkadan
+      const on = dd > 0 ? b : a, ar = dd > 0 ? a : b; id = Math.min(id, .12); if (ar.ben) { on.d += id; on.v = Math.max(on.v, Math.min(ar.v, AYAR.turbo)); on.it += ((on.x - ar.x) || rast(-1, 1)) > 0 ? .5 : -.5; } else if (on.ben) { ar.d -= id; ar.v = Math.min(ar.v, on.v); } else { on.d += id / 2; ar.d -= id / 2; const o = (on.v + ar.v) / 2; if (ar.v > on.v) { on.v = o + .4; ar.v = o - .4; } on.it += on.x > ar.x ? .2 : -.2; } }
   }
+}
+/* taşa yandan değen ya da sıyıran motor taşın içinden geçmez, yanından kayar */
+function siyir(m, e, on) {
+  const dx = m.x - e.x, a = Math.abs(dx), y = Math.sign(dx) || 1, yan = on < .6 || m.sy === e; if (!yan && a < 1.6) return false; m.sy = e; const ic = 2.15 - a; if (ic > 0) { m.x = sinir(m.x + y * Math.min(ic, .11), -W, W); if (m.vx * y < 0) m.vx = 0; if (m.it * y < 0) m.it = 0; } return true;
 }
 
 function adim(dt) {
@@ -106,7 +116,7 @@ function adim(dt) {
   zaman += dt; const gider = durum === 'yaris' || durum === 'bitis';
   if (gider) {
     if (durum === 'bitis') hedefX = 0;
-    [ben, ...rakip].forEach(m => surus(m, dt)); carpisma(dt);
+    { const n = Math.max(1, Math.round(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) { [ben, ...rakip].forEach(m => surus(m, h)); carpisma(h); } }
     for (const m of [ben, ...rakip].sort((a, b) => b.d - a.d)) if (!m.bitti && m.d >= AYAR.yol) { m.bitti = 1; bitenler.push(m); }
     [ben, ...rakip].forEach(m => { if (m.m.g.visible && Math.abs(m.d - ben.d) < 110 && Math.random() < dt * (m.turbo ? 60 : 38)) { const s = Math.random() < .5 ? -1 : 1; toz(m.x + s * rast(.7, 1.1), yuk(m.x, m.d) + .1, -m.d + 2.4, 1, 1, 2.6, KUM, .25, -m.v * .35); } });
     if (durum === 'yaris') {

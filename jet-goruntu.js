@@ -94,7 +94,7 @@ function suKur() {
 let b3, bulM; const uKam = { value: new T.Matrix4() }, uKp = { value: V() };
 function bulutDoku(img) { const c = document.createElement('canvas'); c.width = c.height = 512; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0); const v = q.getImageData(0, 0, 512, 512).data, o = new Uint8Array(64 ** 3 * 2); let k = 0; for (let z = 0; z < 64; z++) for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const i = (((z >> 3) * 64 + y) * 512 + (z & 7) * 64 + x) * 4; o[k++] = v[i]; o[k++] = v[i + 1]; } b3 = new T.Data3DTexture(o, 64, 64, 64); b3.format = T.RGFormat; b3.minFilter = b3.magFilter = T.LinearFilter; b3.wrapS = b3.wrapT = b3.wrapR = T.RepeatWrapping; b3.unpackAlignment = 1; b3.needsUpdate = true; }
 function bulutKur() {
-  bulM = gecis(DER + GOK + HAVA + GUR + `precision highp sampler3D; uniform sampler3D uB; uniform mat4 uKam; uniform vec3 uKp,uG; uniform float uZ,uSimsek,uAdim; uniform vec4 uYol;
+  bulM = gecis(DER + GOK + HAVA + GUR + `precision highp sampler3D; uniform sampler3D uB; uniform mat4 uKam; uniform vec3 uKp,uG; uniform float uZ,uSimsek,uAdim,uKare; uniform vec4 uYol;
     float firt(float d){ return smoothstep(4350.,5000.,pl(d)); }
     float yog(vec3 p, bool ince){ float f=firt(-p.z), al=mix(265.,135.,f), us=mix(430.,520.,f), h=(p.y-al)/(us-al); if(h<0.||h>1.) return 0.; vec3 w=p+vec3(uZ*6.,0.,uZ*2.);
       float hv=texture(uB,vec3(w.xz*.00075,.31)).r, kap=mix(.30,.56,f)+(hv-.40)*.85; float ta=texture(uB,w*vec3(.0019,.0023,.0019)).r; float gr=smoothstep(0.,.10,h)*smoothstep(1.,mix(.35,.62,f),h); float s=ta*gr; s=(s-(1.-kap))/max(kap,.05); if(s<=0.) return 0.;
@@ -104,7 +104,7 @@ function bulutKur() {
     void main(){ vec3 e=vec3((vU*2.-1.)*uK.xy,-1.); float uzn=length(e), sah=uz(vU)*uzn; vec3 y=normalize((uKam*vec4(e,0.)).xyz); if(y.y<0.) sah=min(sah,-uKp.y/y.y); if(sah>3400.) sah=3400.;
       float a=0., b=sah; if(y.y>.0005){ a=max(0.,(135.-uKp.y)/y.y); b=min(b,(520.-uKp.y)/y.y); } else if(y.y<-.0005){ a=max(0.,(520.-uKp.y)/y.y); b=min(b,(135.-uKp.y)/y.y); }
       if(b<=a){ gl_FragColor=vec4(0.,0.,0.,1.); return; }
-      vec2 j3=mod(floor(gl_FragCoord.xy),3.); float j=(mod(j3.x*3.+j3.y*4.,9.)+.5)/9., c=dot(y,uG), faz=min(mix(hg(c,.62),hg(c,-.12),.5)*1.15+.03,.40); vec3 ufk=min(gok(normalize(vec3(y.x,.16,y.z))),vec3(1.3)), zen=gok(vec3(0.,1.,0.)); vec3 L=vec3(0.); float Tr=1., t=a, mt=0., mw=0.;
+      float j=fract(52.9829189*fract(dot(gl_FragCoord.xy+5.588238*uKare,vec2(.06711056,.00583715)))), c=dot(y,uG), faz=min(mix(hg(c,.62),hg(c,-.12),.5)*1.15+.03,.40); vec3 ufk=min(gok(normalize(vec3(y.x,.16,y.z))),vec3(1.3)), zen=gok(vec3(0.,1.,0.)); vec3 L=vec3(0.); float Tr=1., t=a, mt=0., mw=0.;
       float ad=(b-a)/uAdim, ilk=max(5.,a*.018), or=1.;
       for(int i=0;i<72;i++){ if(float(i)>=uAdim||t>b||Tr<.02) break; float q=(float(i)+1.)/uAdim; float dt=min(ad,ilk)+max(0.,ad-ilk)*q*q*3.; dt=min(dt,b-t+1.); vec3 p=uKp+y*(t+dt*j); float s=yog(p,true); s=max(0.,s-((1.-smoothstep(.0,.040,1.-c))*.25+(1.-smoothstep(.0010,.0075,1.-c))*.75)*smoothstep(150.,420.,t));      // güneşin önü açık kalır
         if(s>.004){ float od=0., sl=9.; vec3 r=p; for(int k=0;k<4;k++){ r+=uG*sl; od+=yog(r,false)*sl; sl*=1.9; } od*=.052; float f=firt(-p.z), ok=od*(1.+2.2*f), isk=exp(-ok)*mix(1.,1.15,f)+.30*exp(-ok*.30)+mix(.10,.035,f)*exp(-ok*.07), pud=1.-.65*exp(-s*9.), hh=clamp((p.y-150.)/300.,0.,1.);
@@ -112,7 +112,11 @@ function bulutKur() {
           float si=s*mix(.060,.085,firt(-p.z)), tr=exp(-si*dt); L+=Tr*I*(1.-tr); mt+=t*Tr*(1.-tr); mw+=Tr*(1.-tr); Tr*=tr; }
         t+=dt; }
       if(mw>.001){ float m=mt/mw; L=mix(L,hava(vec3(0.),y*m,vec2(uG.x,uG.z))*mw+L*(hava(vec3(1.),y*m,vec2(uG.x,uG.z))-hava(vec3(0.),y*m,vec2(uG.x,uG.z))),smoothstep(200.,900.,m)*(1.-.62*firt(uYol.z))); }
-      gl_FragColor=vec4(L,Tr); }`, { uD: { ortak: uD }, uK: { ortak: uK }, uGok: { ortak: uGok }, uA: { ortak: uA }, uB: b3, uKam: { ortak: uKam }, uKp: { ortak: uKp }, uG: { ortak: U.uG }, uZ: { ortak: U.uZ }, uSimsek: { ortak: U.uSimsek }, uAdim: 46, uYol: new T.Vector4() });
+      gl_FragColor=vec4(L,Tr); }`, { uD: { ortak: uD }, uK: { ortak: uK }, uGok: { ortak: uGok }, uA: { ortak: uA }, uB: b3, uKam: { ortak: uKam }, uKp: { ortak: uKp }, uG: { ortak: U.uG }, uZ: { ortak: U.uZ }, uSimsek: { ortak: U.uSimsek }, uAdim: 46, uKare: 0, uYol: new T.Vector4() });
+  /* bulut kareler arasında birikir: önceki kare kameranın hareketine göre kaydırılıp yenisiyle harmanlanır */
+  P2.bir = gecis(`uniform sampler2D uC,uE; uniform mat4 uKam,uOn; uniform vec3 uKp; uniform vec2 uF,uF0,uP; uniform float uVar; void main(){ vec4 c=texture2D(uC,vU), o=vec4(0.), k=vec4(0.); for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec4 q=texture2D(uC,vU+vec2(x,y)*uP); o+=q; k+=q*q; } o/=9.; vec4 s=sqrt(max(k/9.-o*o,0.))*1.4+.004;
+    vec3 y=normalize((uKam*vec4((vU*2.-1.)*uF,-1.,0.)).xyz); float a=y.y>.0005?(200.-uKp.y)/y.y:y.y<-.0005?(520.-uKp.y)/y.y:3000.; vec3 p=uKp+y*clamp(a+90.,130.,3000.); vec4 e=uOn*vec4(p,1.); vec2 u=e.xy/max(.001,-e.z)/uF0*.5+.5; float w=uVar*step(e.z,-.01)*step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.);
+    vec4 g=clamp(texture2D(uE,u),o-s,o+s); gl_FragColor=mix(mix(c,o,.5*(1.-w)),g,w*.88); }`, { uC: null, uE: null, uKam: { ortak: uKam }, uKp: { ortak: uKp }, uOn: new T.Matrix4(), uF: new T.Vector2(), uF0: new T.Vector2(), uP: new T.Vector2(), uVar: 0 });
   P2.bul = gecis(DER + `uniform sampler2D uC; uniform vec2 uP; void main(){ float z=uz(vU), w=0.; vec4 c=vec4(0.); for(int y=-1;y<2;y++) for(int x=-1;x<2;x++){ vec2 u=vU+vec2(x,y)*uP; float g=uz(u), k=1./(.05+abs(g-z)/(z*.12+2.)); c+=texture2D(uC,u)*k; w+=k; } c/=w; gl_FragColor=vec4(c.rgb,1.-c.a); }`, { uD: { ortak: uD }, uK: { ortak: uK }, uC: null, uP: new T.Vector2() }, { transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor });
 }
 
@@ -142,7 +146,7 @@ export function patla(x, y, z, g = 1, vz = 0) {
   for (let i = 0; i < 16 * Math.sqrt(g); i++) { const a = rast(0, 6.28), e = rast(-.6, 1), h = rast(3, 15) * g, c = Math.sqrt(1 - e * e); parca(x + Math.cos(a) * g, y + e * g, z + Math.sin(a) * g, { vx: Math.cos(a) * c * h, vy: e * h + 3, vz: Math.sin(a) * c * h + vz, b: rast(1.8, 3.4) * g, bu: rast(1.9, 2.8), s: rast(1.3, 2.6), isi: rast(.95, 1.35), r: dr, al: 1 - .35 * bl, kal: 5.5 }); }
   for (let i = 0; i < 24; i++) { const a = rast(0, 6.28), h = rast(14, 46) * Math.sqrt(g); parca(x, y, z, { vx: Math.cos(a) * h, vy: rast(-10, 34), vz: Math.sin(a) * h + vz, b: rast(.25, .55), bu: .4, s: rast(.5, 1.5), k: 1, r: [9, 3.6, .9], kal: -22, surt: .8 }); }
   for (let i = 0; i < 5; i++) { const a = rast(0, 6.28), h = rast(12, 26); dz[di].o = 0; parca(x, y, z, { vx: Math.cos(a) * h, vy: rast(4, 24), vz: Math.sin(a) * h + vz, b: .5, bu: .6, s: 1.5, k: 1, r: [6, 2.2, .5], kal: -24, surt: .5, iz: 1 }); }
-  parca(x, y, z, { b: 9 * g, bu: 1.3, s: .13, k: 1, r: [5, 2.6, 1.1], kal: 0, vz });
+  parca(x, y, z, { b: 5.5 * g, bu: 1.3, s: .12, k: 1, r: [3.4, 1.7, .65], kal: 0, vz });
 }
 let dZ = 0;
 function dumanGuncel(dt) {
@@ -189,7 +193,7 @@ export function jetYap(renk) {
 }
 
 /* ---------- son işlemler: 10. güneş ışınları, 11. anamorfik mercek, parlama, film tonu ---------- */
-const P2 = {}; let rA, rB, rC, rI, rI2, cicek = [], ser = []; export const kalite = { olcek: 1, msaa: 4, bulut: 3, adim: 46, ad: 'yüksek' }; let boyutXY = [405, 720];
+const P2 = {}; let rA, rB, rC, rI, rI2, cicek = [], ser = [], rH = [], gecmis = 0, kareNo = 0; const onK = new T.Matrix4(), onP = V(), onF = new T.Vector2(1, 1); export const kalite = { olcek: 1, msaa: 4, bulut: 3, adim: 34, ad: 'yüksek' }; let boyutXY = [405, 720];
 function sonKur() {
   P2.kopya = gecis('uniform sampler2D uT; void main(){ gl_FragColor=texture2D(uT,vU); }', { uT: null });
   P2.esik = gecis('uniform sampler2D uT; uniform vec2 uP; vec3 al(vec2 o){ vec3 c=min(texture2D(uT,vU+o*uP).rgb,vec3(18.)); float l=max(c.r,max(c.g,c.b)); return c*smoothstep(2.6,5.5,l)/(1.+l*.10); } void main(){ gl_FragColor=vec4((al(vec2(-1,-1))+al(vec2(1,-1))+al(vec2(-1,1))+al(vec2(1,1)))*.25,1.); }', { uT: null, uP: new T.Vector2() });
@@ -201,16 +205,17 @@ function sonKur() {
   P2.son = gecis(`uniform sampler2D uT,uB,uI,uM; uniform vec3 uIs; uniform float uMg,uOr,uFl; uniform vec2 uS;
     vec3 film(vec3 v){ v=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*v; v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*v,0.,1.); }
     void main(){ vec2 m=vU-.5; vec2 k=m*dot(m,m)*.012*uMg; vec3 c=min(texture2D(uT,vU).rgb,vec3(40.)); c.r=min(texture2D(uT,vU+k).r,40.); c.b=min(texture2D(uT,vU-k).b,40.);
-      { float i=max(0.,texture2D(uI,vU).r-.035); vec2 q=(vU-uS)*vec2(uOr,1.); float a=atan(q.y,q.x), e=.5+.5*(sin(a*7.+uS.x*9.)*.45+sin(a*17.-uS.y*14.+1.)*.33+sin(a*31.+uS.x*21.)*.22); e=mix(.55,smoothstep(.30,.78,e)*2.1,smoothstep(.04,.16,length(q))); c*=1.-.14*smoothstep(.05,.5,i)*(1.-min(e,1.)); c+=i*i/(i+.08)*uIs*.50*e; } c+=texture2D(uB,vU).rgb*.20; vec3 s=texture2D(uM,vU).rgb; float l=dot(s,vec3(.3,.5,.2)); c+=mix(s,l*vec3(.22,.50,1.35),.72)*1.15*uMg;
+      { float i=max(0.,texture2D(uI,vU).r-.035); vec2 q=(vU-uS)*vec2(uOr,1.); float a=atan(q.y,q.x), e=.5+.5*(sin(a*7.+uS.x*9.)*.45+sin(a*17.-uS.y*14.+1.)*.33+sin(a*31.+uS.x*21.)*.22); e=mix(.55,smoothstep(.30,.78,e)*2.1,smoothstep(.04,.16,length(q))); c*=1.-.14*smoothstep(.05,.5,i)*(1.-min(e,1.)); c+=i*i/(i+.08)*uIs*.50*e; } c+=texture2D(uB,vU).rgb*.20; vec3 s=texture2D(uM,vU).rgb; float l=dot(s,vec3(.3,.5,.2)); c+=mix(s,l*vec3(.22,.50,1.35),.72)*.28*uMg;
       vec3 h=vec3(0.); for(int i=0;i<4;i++){ float f=i==0?-.55:i==1?-1.05:i==2?.45:-1.6, b=i==0?.045:i==1?.085:i==2?.03:.12; vec2 q=(vU-.5)-(uS-.5)*f; q.y/=uOr; float r=length(q*vec2(1.,.62)); h+=(smoothstep(b,b*.88,r)*.25+smoothstep(.014,.0,abs(r-b))*.5)*(i==1?vec3(.25,.5,1.):i==2?vec3(1.,.55,.25):vec3(.35,.8,.75)); } float go=uFl*clamp(texture2D(uI,clamp(uS,.01,.99)).r*1.6,0.,1.); vec2 z=abs(vU-uS); c+=h*go*.13*uMg+uMg*go*(vec3(.16,.42,1.25)*exp(-z.y*150.)*exp(-z.x*1.5)*1.5+vec3(.7,.85,1.2)*exp(-z.y*520.)*exp(-z.x*3.2)*2.2);
       c=film(c*.98); float y=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(y),c,1.12); c*=mix(vec3(.86,.95,1.20),vec3(1.),smoothstep(0.,.36,y)); c*=mix(vec3(1.),vec3(1.06,1.,.90),smoothstep(.4,.95,y)); c*=1.-dot(m,m)*.45; c=pow(max(c,0.),vec3(1./2.2)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/190.; gl_FragColor=vec4(c,1.); }`, { uT: null, uB: null, uI: null, uM: null, uIs: V(0, 0, 0), uMg: 1, uOr: .5625, uFl: 0, uS: new T.Vector2() });
 }
 export function boyut(w, h) {
   boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.zoom = Math.min(1, K.aspect * 16 / 9);      // uzun ekranda yanlar kırpılmaz, üstü ve altı açılır
   K.updateProjectionMatrix();
-  for (const t of [rA, rB, rC, rI, rI2, ...cicek, ...ser]) if (t) { t.depthTexture && t.depthTexture.dispose(); t.dispose(); }
+  for (const t of [rA, rB, rC, ...rH, rI, rI2, ...cicek, ...ser]) if (t) { t.depthTexture && t.depthTexture.dispose(); t.dispose(); }
   const y = (x, z, o = {}) => new T.WebGLRenderTarget(Math.max(1, Math.round(x)), Math.max(1, Math.round(z)), { type: T.HalfFloatType, depthBuffer: false, ...o });
-  rA = new T.WebGLRenderTarget(X, Y, { type: T.HalfFloatType, samples: kalite.msaa, depthTexture: new T.DepthTexture(X, Y, T.UnsignedIntType) }); rB = y(X, Y, { depthBuffer: true }); const b = kalite.bulut * (pr > 1.3 ? 1.35 : 1); rC = y(X / b, Y / b); rI = y(X / 4, Y / 4); rI2 = y(X / 4, Y / 4); cicek = [1, 2, 3, 4, 5, 1, 2, 3, 4].map(n => y(X >> n, Y >> n)); ser = [y(X / 4, Y / 4), y(X / 4, Y / 4)];
+  rA = new T.WebGLRenderTarget(X, Y, { type: T.HalfFloatType, samples: kalite.msaa, depthTexture: new T.DepthTexture(X, Y, T.UnsignedIntType) }); rB = y(X, Y, { depthBuffer: true }); const b = kalite.bulut * (pr > 1.3 ? 1.35 : 1); { const g = Math.min(X, Math.max(X / b, kalite.adim > 30 ? 210 : kalite.adim > 26 ? 190 : 170)); rC = y(g, g * Y / X); rH = [y(g, g * Y / X), y(g, g * Y / X)]; gecmis = 0; }      // bulut, kalite düşse de bu genişliğin altına inmez
+  rI = y(X / 4, Y / 4); rI2 = y(X / 4, Y / 4); cicek = [1, 2, 3, 4, 5, 1, 2, 3, 4].map(n => y(X >> n, Y >> n)); ser = [y(X / 4, Y / 4), y(X / 4, Y / 4)];
 }
 const gp = V(); let sonZ = 0;
 export function goruntu(dt, d, o) {
@@ -220,22 +225,24 @@ export function goruntu(dt, d, o) {
   R.setRenderTarget(rA); R.render(S, K); const cz = { ...R.info.render }; R.shadowMap.autoUpdate = false;
   P2.kopya.uniforms.uT.value = rA.texture; gec(P2.kopya, rB); R.autoClear = false;
   if (AC.su) { su.position.set(Math.round(K.position.x / 3) * 3, 0, Math.round(K.position.z / 3) * 3); R.setRenderTarget(rB); R.clearDepth(); R.render(suS, K); }
-  if (AC.bulut) { bulM.uniforms.uAdim.value = kalite.adim; bulM.uniforms.uYol.value.set(o.yx, o.yy, d, o.simD || d); gec(bulM, rC); P2.bul.uniforms.uC.value = rC.texture; P2.bul.uniforms.uP.value.set(1 / rC.width, 1 / rC.height); gec(P2.bul, rB); }
+  if (AC.bulut) { bulM.uniforms.uAdim.value = kalite.adim; bulM.uniforms.uYol.value.set(o.yx, o.yy, d, o.simD || d); bulM.uniforms.uKare.value = ++kareNo % 64; gec(bulM, rC);
+    const q = P2.bir.uniforms, yaz = rH[kareNo & 1]; q.uC.value = rC.texture; q.uE.value = rH[1 - (kareNo & 1)].texture; q.uOn.value.copy(onK); q.uF.value.set(uK.value.x, uK.value.y); q.uF0.value.copy(onF); q.uP.value.set(1 / rC.width, 1 / rC.height); q.uVar.value = gecmis && onP.distanceTo(K.position) < 25 ? 1 : 0; gec(P2.bir, yaz); gecmis = 1; onK.copy(K.matrixWorldInverse); onP.copy(K.position); onF.copy(q.uF.value);
+    P2.bul.uniforms.uC.value = yaz.texture; P2.bul.uniforms.uP.value.set(1 / rC.width, 1 / rC.height); gec(P2.bul, rB); }
   R.setRenderTarget(rB); dAg.visible = !!AC.duman; R.render(P, K);
   gp.copy(K.position).addScaledVector(U.uG.value, 1000).project(K); const on = gp.z < 1, gx = gp.x * .5 + .5, gy = gp.y * .5 + .5, gor = on ? Math.max(0, 1 - Math.max(0, Math.max(Math.abs(gp.x), Math.abs(gp.y)) - .85) / .9) : 0, is = AC.isin && AC.bulut && gor > .01;
-  if (is) { P2.mas.uniforms.uC.value = rC.texture; P2.mas.uniforms.uS.value.set(gx, gy); P2.mas.uniforms.uO.value = K.aspect; gec(P2.mas, rI); P2.rad.uniforms.uS.value.set(gx, gy); P2.rad.uniforms.uT.value = rI.texture; P2.rad.uniforms.uL.value = .94; gec(P2.rad, rI2); P2.rad.uniforms.uT.value = rI2.texture; P2.rad.uniforms.uL.value = .22; gec(P2.rad, rI); }
+  if (is) { P2.mas.uniforms.uC.value = rH[kareNo & 1].texture; P2.mas.uniforms.uS.value.set(gx, gy); P2.mas.uniforms.uO.value = K.aspect; gec(P2.mas, rI); P2.rad.uniforms.uS.value.set(gx, gy); P2.rad.uniforms.uT.value = rI.texture; P2.rad.uniforms.uL.value = .94; gec(P2.rad, rI2); P2.rad.uniforms.uT.value = rI2.texture; P2.rad.uniforms.uL.value = .22; gec(P2.rad, rI); }
   const g = (m, s, q) => { m.uniforms.uT.value = s.texture; m.uniforms.uP.value.set(1 / s.width, 1 / s.height); gec(m, q); }; g(P2.esik, rB, cicek[0]); for (let i = 0; i < 4; i++) g(P2.in, cicek[i], cicek[i + 1]);
   let a = cicek[4]; for (let i = 3; i >= 0; i--) { P2.cik.uniforms.uU.value = cicek[i].texture; P2.cik.uniforms.uT.value = a.texture; P2.cik.uniforms.uP.value.set(.5 / a.width, .5 / a.height); gec(P2.cik, cicek[5 + i]); a = cicek[5 + i]; }
-  if (AC.mercek) { let s = cicek[1]; [1, 4, 15, 40].forEach((p, i) => { P2.ser.uniforms.uT.value = s.texture; P2.ser.uniforms.uP.value = p / ser[0].width; P2.ser.uniforms.uE.value = i ? 0 : 1.6; gec(P2.ser, ser[i % 2]); s = ser[i % 2]; }); }
+  if (AC.mercek) { let s = cicek[1]; [1, 4, 15, 40].forEach((p, i) => { P2.ser.uniforms.uT.value = s.texture; P2.ser.uniforms.uP.value = p / ser[0].width; P2.ser.uniforms.uE.value = i ? 0 : 5; gec(P2.ser, ser[i % 2]); s = ser[i % 2]; }); }
   const u = P2.son.uniforms; u.uT.value = rB.texture; u.uB.value = a.texture; u.uI.value = rI.texture; u.uIs.value.set(1, .47, .19).multiplyScalar(is ? (1.15 - .55 * yum(4300, 4900, pl(d))) * gor : 0); u.uM.value = ser[1].texture; u.uMg.value = AC.mercek ? 1 : 0; u.uOr.value = K.aspect; u.uS.value.set(gx, gy); u.uFl.value = on && Math.abs(gp.x) < 1.05 && Math.abs(gp.y) < 1.05 ? 1 : 0;
   gec(P2.son, null); R.autoClear = true; R.shadowMap.autoUpdate = true; return cz;
 }
 /* yavaş cihazda görüntü kademe kademe hafifler */
-const KADEME = [{ olcek: .8, adim: 36 }, { bulut: 4, adim: 30 }, { olcek: .66, msaa: 2, golge: 1024 }, { msaa: 0 }, { olcek: .5, adim: 24 }], ol = { kil: 0, n: 0, t: 0, k: 0, once: 0, dur: false };
+const KADEME = [{ olcek: .8, adim: 30 }, { bulut: 4, adim: 26 }, { olcek: .66, msaa: 2, golge: 1024 }, { msaa: 0 }, { olcek: .5 }], ol = { kil: 0, n: 0, t: 0, k: 0, once: 0, dur: false };
 export function hizOlc(ms) {
   if (ol.dur || ms > 250) return; ol.n++; if (Math.abs(ms - 33.3) < 2.5) ol.kil++; if (ol.n < 20) return; ol.t += ms; if (ol.n < 70) return; const ort = ol.t / 50; const kil = ol.kil > 60; ol.n = ol.t = ol.kil = 0; kalite.ms = ort;
   if (ol.k === 2 && kil && ol.once > 32 && ol.once < 35) {      // telefon 30 kareye kilitliyse (pil tasarrufu) kaliteyi düşürmek işe yaramaz
-    kalite.olcek = 1; kalite.adim = 46; kalite.bulut = 3; kalite.ad = '30 kilit'; ol.dur = true; boyut(...boyutXY); return; }
+    kalite.olcek = 1; kalite.adim = 34; kalite.bulut = 3; kalite.ad = '30 kilit'; ol.dur = true; boyut(...boyutXY); return; }
   if (ort < 25 || ol.k >= KADEME.length) return; ol.once = ort; const a = KADEME[ol.k++]; Object.assign(kalite, a); kalite.ad = 'kademe ' + ol.k; if (a.golge) { G.shadow.mapSize.set(a.golge, a.golge); G.shadow.map && G.shadow.map.dispose(); G.shadow.map = null; } boyut(...boyutXY);
 }
 const dunya = [];
