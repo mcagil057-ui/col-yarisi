@@ -2,7 +2,7 @@
 import * as T from './three.module.min.js';
 import { nesne, nesneAdim } from './kamyon-nesne.js';
 import { S, K, SERIT, RB, RY, TB, rampaYuk, tumYuk, yum, yukle, kamyonYap, rampaYap, tumsekYap, bitisYap, aracCiz, esyaCiz, cubukCiz, parca, toz, konfeti, havai, goruntu, boyut as grBoyut, hizOlc, kalite } from './kamyon-goruntu.js';
-import { $, rast, tam, sinir, karistir, bekle, sesYukle, sus, de, sesAc, motorSes, motorOsc, bip, fx, soru, soruSec, soruTekrar, yildizlar, kapat } from './ortak.js';
+import { $, rast, tam, sinir, karistir, bekle, sesYukle, sus, de, sesAc, motorSes, motorOsc, bip, fx, soru, soruSec, soruTekrar, soruOku as okuQ, islemYazi, nesneResim, noYaz, yildizlar, kapat } from './ortak.js';
 
 /* ---------- ayarlar: oyunu buradan değiştir ---------- */
 const AYAR = {
@@ -67,20 +67,19 @@ function vur(o) {
 
 /* ---------- soru kartı: kamyon rampaların önünde bekler, sayı rampasına dokununca atlar ---------- */
 let sozNo = 0;
-const okuQ = Q => de('n' + Q.a, Q.i === '+' ? 'arti' : 'eksi', 'n' + Q.b, 'kaceder');
 const kartKapat = () => { $('#kart').hidden = true; sozNo++; };
 async function sor(r) {
   r.soruldu = true; r.sorT = performance.now(); const Q = r.Q, no = ++sozNo; fx.dur(); $('#kart').hidden = false; kapat.goster(true);
-  $('#islem').innerHTML = `<span class="a">${Q.a}</span><span>${Q.i === '+' ? '+' : '−'}</span><span class="b">${Q.b}</span><span>=</span><span class="so">?</span>`;
-  const n = Q.i === '+' ? Q.c : Q.a; $('#nesne').innerHTML = [...Array(n)].map((_, i) => `<i class="kt ${Q.i === '+' ? i < Q.a ? 'a' : 'b' : i < Q.c ? 'a' : 'a git'}"></i>`).join(''); $('#nesne').style.setProperty('--n', Math.max(7, n));
+  $('#islem').innerHTML = islemYazi(Q); $('#kart').classList.toggle('say', Q.i === 'say');
+  const n = Q.i === '-' ? Q.a : Q.c; $('#nesne').innerHTML = Q.i === 'say' ? nesneResim(Q, 'i') : [...Array(n)].map((_, i) => `<i class="kt ${Q.i === '+' ? i < Q.a ? 'a' : 'b' : i < Q.c ? 'a' : 'a git'}"></i>`).join(''); $('#nesne').style.setProperty('--n', Q.i === 'say' ? Math.max(4, n > 5 ? 5 : n) : Math.max(7, n));
   if (await okuQ(Q) && no === sozNo && Q.yanlis) { await bekle(300); await say(no); }               // yanlıştan sonra kutuları birlikte say
 }
-async function say(no) { const k = [...document.querySelectorAll('#nesne .kt:not(.git)')]; k.forEach(e => e.textContent = ''); for (let i = 0; i < k.length; i++) { while (kapat.acik) await bekle(80); if (no !== sozNo) return; k[i].textContent = i + 1; k[i].classList.add('say'); setTimeout(() => k[i].classList.remove('say'), 350); if (!await de('n' + (i + 1))) return; await bekle(110); } }
+async function say(no) { const k = [...document.querySelectorAll('#nesne .kt:not(.git)')]; k.forEach(e => noYaz(e, '')); for (let i = 0; i < k.length; i++) { while (kapat.acik) await bekle(80); if (no !== sozNo) return; noYaz(k[i], i + 1); k[i].classList.add('say'); setTimeout(() => k[i].classList.remove('say'), 350); if (!await de('n' + (i + 1))) return; await bekle(110); } }
 $('#tekrar').onclick = () => { if (rampa?.Q && rampa.sec < 0) { sozNo++; okuQ(rampa.Q); } };
 $('#nesne').onclick = () => { if (rampa?.Q && rampa.sec < 0 && !kapat.acik) say(++sozNo); };
 function sec(i) {
   const r = rampa; if (!r || !r.Q || !r.soruldu || r.sec >= 0 || r.kapali.includes(i) || kapat.acik) return; r.sec = i; r.iyi = r.l[i] === r.Q.c; kapat.goster(false); sozNo++; hx = SERIT[i];
-  if (r.iyi) { const so = $('#islem .so'); so.textContent = r.Q.c; so.classList.add('tm'); r.g.yak(i); [0, 1, 2].forEach(k => k !== i && r.g.sondur(k)); fx.dogru(); if (!r.Q.yanlis) soru.ilkte++; else { soru.ilkte += .35; soruTekrar(r.Q); } de(r.Q.yanlis > 1 ? 'ovgu5' : 'ovgu' + tam(2, 4)); cosk = 1; }
+  if (r.iyi) { const so = $('#islem .so'); if (so) { so.textContent = r.Q.c; so.classList.add('tm'); } else $('#nesne').classList.add('zip'); setTimeout(() => $('#nesne').classList.remove('zip'), 1000); r.g.yak(i); [0, 1, 2].forEach(k => k !== i && r.g.sondur(k)); fx.dogru(); if (!r.Q.yanlis) soru.ilkte++; else { soru.ilkte += .35; soruTekrar(r.Q); } de(r.Q.i === 'say' ? 'hepsi' + r.Q.c : r.Q.yanlis > 1 ? 'ovgu5' : 'ovgu' + tam(2, 4)); cosk = 1; }
   else { r.Q.yanlis++; r.kapali.push(i); r.g.sondur(i); fx.yanlis(); de('olsun'); }
   fx.turbo(); setTimeout(() => { if (rampa !== r || r.sec >= 0) $('#kart').hidden = true; }, 1100); for (let k = 0; k < 10; k++) toz(x + (k % 2 ? IZ : -IZ), .2, -d + DIN, 2, 1.3, 3, 9);
 }
