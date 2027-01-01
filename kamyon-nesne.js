@@ -20,6 +20,7 @@ function ayir(a, b) {
 export function nesneAdim(l, h, T, araclar, zem, vur) {
   const c = Math.cos(T.sap), s = Math.sin(T.sap);
   for (const o of l) { o.ses -= h; o.tk -= h; o.ust -= h; if (o.uyu) continue;
+    { const q = Math.hypot(o.vx, o.vy, o.vd); if (q > 45) { o.vx *= 45 / q; o.vy *= 45 / q; o.vd *= 45 / q; } }      // üst üste çarpmalar hızı biriktirmesin
     o.vy -= G * h; o.x += o.vx * h; o.y += o.vy * h; o.d += o.vd * h; const wb = Math.hypot(...o.w); if (wb > 14) o.w = o.w.map(v => v * 14 / wb); if (wb > .001) { const a = Math.min(wb, 14); o.q.premultiply(Q.setFromAxisAngle(E.set(o.w[0], o.w[1], -o.w[2]).normalize(), a * h)).normalize(); o.e = eksen(o); }
     /* yer */
     const g = zem(o.x, o.d), al = destek(o, YU); if (o.y < g + al + (o.vy < 1.2 ? .05 : 0)) { const derin = g + al - o.y, hv = Math.hypot(o.vx, o.vd); if (derin > .9 && hv > 0) { o.x -= o.vx * h; o.d -= o.vd * h; o.vx *= -.4; o.vd *= -.3; } else {

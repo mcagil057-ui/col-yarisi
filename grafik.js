@@ -258,7 +258,7 @@ function islemKur() {
       vec2 v=vU-.5; c*=1.-dot(v,v)*.42; c=pow(max(c,0.),vec3(1./2.2)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.; gl_FragColor=vec4(c,1.); }`, { uT: null, uA: null, uB: null, uAO: 1, uPoz: 1 });
 }
 export function boyut(w, h) {
-  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.zoom = Math.min(1, K.aspect * 16 / 9);      // uzun ekranda yanlar kırpılmaz, üstü ve altı açılır
+  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.zoom = K.aspect > 1 ? 1.32 : Math.min(1, K.aspect * 16 / 9);      // uzun ekranda yanlar kırpılmaz, üstü ve altı açılır; yatayda görüş boydan daralır ki araç küçülmesin
   K.updateProjectionMatrix();
   for (const t of [sahneRT, aoRT, aoB, ...cicek]) if (t) { t.depthTexture && t.depthTexture.dispose(); t.dispose(); }
   sahneRT = new T.WebGLRenderTarget(X, Y, { type: T.HalfFloatType, samples: kalite.msaa, depthTexture: new T.DepthTexture(X, Y, T.UnsignedIntType) });

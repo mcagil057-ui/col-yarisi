@@ -5,6 +5,8 @@ export const rast = (a, b) => a + Math.random() * (b - a);
 export const tam = (a, b) => Math.floor(rast(a, b + 1));
 export const sinir = (x, a, b) => Math.max(a, Math.min(b, x));
 export const karistir = a => { for (let i = a.length - 1; i > 0; i--) { const j = tam(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* oyun alanı: c çizim alanı, ref parmak hareketinin ölçüsü (yatayda ekranın eni çok geniş kalır, boyuna bağlanır) */
+export const alan = () => { const c = $('#c').getBoundingClientRect(), yatay = c.width > c.height; return { c, yatay, ref: yatay ? Math.min(c.height * 1.15, c.width * .6) : c.width }; };
 export const bekle = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- konuşma (Osman) ---------- */

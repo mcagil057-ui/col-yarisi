@@ -210,7 +210,7 @@ function sonKur() {
       c=film(c*.98); float y=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(y),c,1.12); c*=mix(vec3(.86,.95,1.20),vec3(1.),smoothstep(0.,.36,y)); c*=mix(vec3(1.),vec3(1.06,1.,.90),smoothstep(.4,.95,y)); c*=1.-dot(m,m)*.45; c=pow(max(c,0.),vec3(1./2.2)); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/190.; gl_FragColor=vec4(c,1.); }`, { uT: null, uB: null, uI: null, uM: null, uIs: V(0, 0, 0), uMg: 1, uOr: .5625, uFl: 0, uS: new T.Vector2() });
 }
 export function boyut(w, h) {
-  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.zoom = Math.min(1, K.aspect * 16 / 9);      // uzun ekranda yanlar kırpılmaz, üstü ve altı açılır
+  boyutXY = [w, h]; const pr = Math.min(devicePixelRatio || 1, 2) * kalite.olcek; R.setPixelRatio(pr); R.setSize(w, h, false); const X = Math.max(2, Math.round(w * pr)), Y = Math.max(2, Math.round(h * pr)); K.aspect = w / h; K.zoom = K.aspect > 1 ? 1.22 : Math.min(1, K.aspect * 16 / 9);      // uzun ekranda yanlar kırpılmaz, üstü ve altı açılır; yatayda görüş boydan daralır ki araç küçülmesin
   K.updateProjectionMatrix();
   for (const t of [rA, rB, rC, ...rH, rI, rI2, ...cicek, ...ser]) if (t) { t.depthTexture && t.depthTexture.dispose(); t.dispose(); }
   const y = (x, z, o = {}) => new T.WebGLRenderTarget(Math.max(1, Math.round(x)), Math.max(1, Math.round(z)), { type: T.HalfFloatType, depthBuffer: false, ...o });

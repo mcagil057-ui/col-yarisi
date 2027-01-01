@@ -20,19 +20,10 @@ html,body{background:linear-gradient(#8d989f,#566068 45%,#2b3133 60%,#1a1d1e) fi
 #fren.bas{transform:perspective(40cqw) rotateX(18deg) scale(.95)} #fren.bas rect{fill:#a3211b}
 #yol i:not(.ben){z-index:3;width:3.4cqw;height:3.4cqw;margin:-1.7cqw 0 0 -1.7cqw;border-width:.4cqw}
 #hiz{background:var(--krem);position:absolute;right:4cqw;top:calc(max(4cqw,env(safe-area-inset-top)) + 17cqw);display:flex;align-items:baseline;gap:1cqw;padding:1.200cqw 2.600cqw;font-size:6.500cqw;font-variant-numeric:tabular-nums} #hiz small{font-size:3cqw;opacity:.7}
-#cevir{display:flex;align-items:center;gap:2cqw;color:var(--krem);font-size:4.600cqw;font-weight:800;text-shadow:0 .5cqw 0 var(--koyu);margin-top:-2cqw} #cevir svg{width:9cqw;height:9cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-/* yatay telefon: görüntü bütün ekranı kaplar; yazı ve düğme ölçüsü (cqw) ekranın boyuna bağlanır */
 @media (orientation:landscape){
-#sahne{width:100vh;width:100dvh;height:100vh;height:100dvh;overflow:visible;background:none}
-#c{left:calc(50cqw - 50vw);right:auto;width:100vw!important}
-#ust,#surus,#menu,#son,#geri{--sol:max(4cqw,env(safe-area-inset-left,0px));--sag:max(4cqw,env(safe-area-inset-right,0px))}
-#ust{left:calc(50cqw - 50vw + var(--sol));right:calc(50cqw - 50vw + var(--sag) + 34cqw);top:4cqw} #sira{width:15cqw;height:15cqw;font-size:10cqw} #yol{background:rgba(255,244,224,.38)}
+#ust{right:calc(50cqw - 50vw + var(--sag) + 34cqw)}
 #surus{inset:0 calc(50cqw - 50vw)} #hiz{right:var(--sag);top:5cqw}
 #dir{left:calc(var(--sol) + 2cqw);transform:none;width:54cqw;bottom:max(4cqw,env(safe-area-inset-bottom))} #fren{right:calc(var(--sag) + 4cqw);width:25cqw;bottom:max(8cqw,env(safe-area-inset-bottom))}
-#menu,#son{inset:0 calc(50cqw - 50vw);padding:5cqw var(--sag) max(6cqw,env(safe-area-inset-bottom)) var(--sol)}
-#menu h1{font-size:13cqw;white-space:nowrap} #mod{margin-top:3cqw!important} #cevir{display:none}
-#alt{flex-direction:row;justify-content:center;align-items:center;gap:8cqw} #renk{width:88cqw} #alt .oyna{width:40cqw;height:23cqw;flex:none}
-#geri{font-size:50cqw} #kur{font-size:32cqw} #son .oyna{height:24cqw}
 }
 #tur,#kapa{display:none!important}
 </style>

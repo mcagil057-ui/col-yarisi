@@ -27,7 +27,7 @@ function surus(m, h) {
   else {
     if (zaman > m.karar) { m.karar = zaman + rast(1.2, 3); m.ist = sinir(k * 380 + rast(-3.4, 3.4), -4.4, 4.4); } m.hx = m.ist ?? m.hx; hv = AYAR.hiz + m.tempo + Math.sin(zaman * .3 + m.no * 2) * .9 - Math.max(0, Math.abs(k) * 1000 - 5) * .22; if (m.d - ben.d > 45) hv -= sinir((m.d - ben.d - 45) * .14, 0, ben.v < 15 ? 22 : 15);      // çok önde giden bekler
     m.frenl = 0; for (const o of hep) if (o !== m && o.d > m.d && o.d - m.d < 9 + Math.max(0, m.v - o.v) * 1.3 && Math.abs(o.x - m.hx) < EN + .5) { const y = [o.x + 2.9, o.x - 2.9].filter(x => Math.abs(x) < X - .3).sort((a, b) => Math.abs(a - m.x) - Math.abs(b - m.x))[0]; if (y !== undefined) m.hx = y; if (Math.abs(o.x - m.x) < EN + .15 && o.d - m.d < UZUN + 3.5) { hv = Math.min(hv, o.v - .8); m.frenl = m.v > o.v + 2 ? 1 : 0; } }
-    hvx = sinir((m.hx - m.x) * 1.6, -5.5, 5.5) * sinir(m.v / 14, 0, 1);
+    hvx = sinir((m.hx - m.x) * 1.6, -5.5, 5.5) * sinir(m.v / 14, durum === 'yaris' ? .45 : 0, 1);      // önünde duran araba varsa yana açılıp geçer
   }
   if (durum === 'bitis' || m.bitti) { hv = m.d > Y.BOY + 330 ? 0 : 24; if (m.ben) m.frenl = m.v > 25 ? 1 : 0; } if (!gaz) hv = 0;
   const ov = m.v; m.v += sinir((hv - m.v) * 2.2, -(m.frenl || m.bitti ? AYAR.fren : 7), AYAR.ivme * (1.25 - .85 * sinir(m.v / AYAR.hiz, 0, 1))) * h; if (m.v < .02 && hv === 0) m.v = 0;
@@ -38,12 +38,14 @@ function surus(m, h) {
   const yh = Math.atan2(m.vx + m.it, Math.max(9, m.v)) * 1.25; m.yaw += (yh - m.yaw) * (1 - Math.exp(-h * 9)); { const pay = Math.max(0, 7.20 - Math.abs(m.x) - .93) / 2.2; if (Math.sign(m.yaw) === Math.sign(m.x) || pay < .2) m.yaw = sinir(m.yaw, -Math.max(pay, .01), Math.max(pay, .01)); } m.don = (m.don + Math.min(m.v * 2.6, 17) * h) % 6.28318531; const ta = m.ben ? dir * .42 * (1 - .5 * m.v / AYAR.hiz) + k * 2.7 : yh * 1.2 + k * 2.7; m.teker += (ta - m.teker) * (1 - Math.exp(-h * 14));
 }
 function bariyer(m, c) { m.v *= 1 - sinir(c * .012, .03, .16); if (Math.abs(m.d - ben.d) < 60) { m.kiv = Math.min(1, c / 8); } if (m.ben) { sarsinti = sinir(c * .06, .15, .7); bip(rast(120, 190), 45, .28, 'square', .07); bip(rast(1500, 2300), 500, .16, 'sawtooth', .03); } }
+/* m, y yönünde gidemez mi: yol kenarına dayanmış ya da kenara dayanmış bir başkasına yaslanmış */
+const dolu = (m, y, l, KEN, k = 0) => m.x * y >= KEN - .02 || (k < 4 && l.some(o => o !== m && !o.ben && (o.x - m.x) * y > 0 && Math.abs(o.x - m.x) < EN + .03 && Math.abs(o.d - m.d) < UZUN && dolu(o, y, l, KEN, k + 1)));
 /* arabalar katıdır: iç içe geçen çift aynı adımda ayrılır; çocuğun yolunu yalnız bariyere dayanmış araba keser */
 function carpisma() {
   for (let tur = 0; tur < 14; tur++) for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
     const a = hep[i], b = hep[j], dx = b.x - a.x, dd = b.d - a.d; let ix = EN - Math.abs(dx), id = UZUN - Math.abs(dd); if (ix <= 0 || id <= 0) { if (!tur) a.ek[b.no] = 0; continue; }
     const ilk = !a.ek[b.no]; let yn = a.ek[b.no] ||= ix < id ? 1 : 2; if (!tur && (yn === 1 ? id < ix * .4 : ix < id * .4)) yn = a.ek[b.no] = 3 - yn;
-    if (yn === 1) { ix = Math.min(ix, .1); const y = Math.sign(dx) || 1, pa = a.ben ? (tur > 5 ? 1 : 0) : .5, hz = (a.vx + a.it - b.vx - b.it) * y; b.x += y * ix * (1 - pa); a.x -= y * ix * pa; if (a.ben && tur > 5) { if (a.vx * y > 0) a.vx = 0; } else if (hz > 0) { b.it += y * hz * (1 - pa) * 1.05; a.it -= y * hz * pa * 1.05; } if (ilk && hz > 1.5) vurus(a, b, hz);
+    if (yn === 1) { ix = Math.min(ix, .1); const y = Math.sign(dx) || 1, pa = a.ben ? (dolu(b, y, hep, X) ? 1 : 0) : .5, hz = (a.vx + a.it - b.vx - b.it) * y; b.x += y * ix * (1 - pa); a.x -= y * ix * pa; if (a.ben && pa) { if (a.vx * y > 0) a.vx = 0; if (a.it * y > 0) a.it = 0; } else if (hz > 0) { b.it += y * hz * (1 - pa) * 1.05; a.it -= y * hz * pa * 1.05; } if (ilk && hz > 1.5) vurus(a, b, hz);
       for (const [m, o, q] of [[a, b, -y], [b, a, y]]) if (Math.abs(m.x) > X) { const f = Math.abs(m.x) - X; m.x = Math.sign(m.x) * X; m.it = 0; o.x = sinir(o.x - q * f, -X, X); if (o.vx * q > 0) o.vx = 0; } }
     else { const on = dd > 0 ? b : a, ar = dd > 0 ? a : b, hz = ar.v - on.v; id = Math.min(id, .12); if (ilk && hz > 2) vurus(a, b, hz); if (ar.ben) { on.d += id; if (hz > 0) { on.v += hz * .75; ar.v -= hz * .22; } } else if (on.ben) { ar.d -= id; ar.v = Math.min(ar.v, on.v); } else { on.d += id / 2; ar.d -= id / 2; if (hz > 0) { const o = (on.v + ar.v) / 2; on.v = o + .3; ar.v = o - .3; } } on.it += on.x > ar.x ? .12 : -.12; }
   }
