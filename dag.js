@@ -7,7 +7,7 @@ const { K, S } = G;
 const AYAR = {
   hiz: 43, fren: 21, ivme: 9,           // m/sn: en yüksek hız; m/sn²: fren ve gaz
   yanHiz: 13, tut: 7,                    // direksiyon sonuna kadar çevrilince yana hız ve ona yetişme çabukluğu
-  savur: .13,                            // virajda dışa itilme (0: hiç yok, 1: gerçekteki kadar)
+  savur: .24,                            // virajda dışa itilme (0: hiç yok, 1: gerçekteki kadar)
   tur: 2.3,                              // direksiyon iki yana en çok kaç radyan döner
 };
 const RENK = ['#c8171e', '#1557d6', '#f0a80c', '#118a4a', '#e9ecef', '#5a2fb0'], RAKIP = 5, EN = 1.98, UZUN = 4.55, X = Y.SINIR - EN / 2;
@@ -17,13 +17,13 @@ try { secili = sinir(+localStorage.getItem('col-yarisi-renk') || 0, 0, 5); } cat
 /* ---------- yarış ---------- */
 function kur() {
   const sira = [0, 1, 2, 3, 4, 5]; hep.forEach((m, i) => { const k = m.ben ? 3 : sira.splice(sira[0] === 3 ? 1 : 0, 1)[0]; Object.assign(m, { d: -k * 7.5, x: k % 2 ? 2.4 : -2.4, v: 0, vx: 0, it: 0, yaw: 0, yat: 0, yatV: 0, bur: 0, burV: 0, don: 0, teker: 0, carp: 0, bitti: 0, hx: k % 2 ? 2.4 : -2.4, karar: 0, tempo: 0, frenl: 0, ek: {}, px: 0 }); if (sira[0] === 3) sira.shift(); });
-  rakip.forEach((r, i) => r.tempo = [-.6, -1.5, -2.5, -3.6, -4.8][i] + rast(-.4, .4)); bitenler = []; zaman = 0; dir = dirHedef = 0; freni = 0; bitZ = 0;
+  rakip.forEach((r, i) => r.tempo = [-.5, -1.0, -1.6, -2.3, -3.1][i] + rast(-.4, .4)); bitenler = []; zaman = 0; dir = dirHedef = 0; freni = 0; bitZ = 0;
 }
 const siraNo = m => 1 + hep.filter(o => o !== m && (o.bitti ? !m.bitti || o.bitti < m.bitti : !m.bitti && o.d > m.d)).length;
 
 function surus(m, h) {
   const gaz = durum === 'yaris' || durum === 'bitis', k = Y.egri(m.d), lim = Math.sqrt(19 / Math.max(.0016, Math.abs(k))); let hv = 0, hvx; m.carp = Math.max(0, m.carp - h);
-  if (m.ben) { const fr = freni && durum === 'yaris'; m.frenl = fr ? 1 : 0; hv = fr ? 0 : AYAR.hiz; hvx = (durum === 'bitis' ? sinir(-m.x * .8, -4, 4) : dir * AYAR.yanHiz) * sinir(m.v / 14, 0, 1); hvx -= k * m.v * m.v * AYAR.savur * .28; }
+  if (m.ben) { const fr = freni && durum === 'yaris'; m.frenl = fr ? 1 : 0; hv = fr ? 0 : AYAR.hiz; hvx = (durum === 'bitis' ? sinir(-m.x * .8, -4, 4) : dir * AYAR.yanHiz) * sinir(m.v / 14, 0, 1); hvx -= k * m.v * m.v * AYAR.savur; }
   else {
     if (zaman > m.karar) { m.karar = zaman + rast(1.2, 3); m.ist = sinir(k * 380 + rast(-3.4, 3.4), -4.4, 4.4); } m.hx = m.ist ?? m.hx; hv = AYAR.hiz + m.tempo + Math.sin(zaman * .3 + m.no * 2) * .9 - Math.max(0, Math.abs(k) * 1000 - 5) * .22; if (m.d - ben.d > 45) hv -= sinir((m.d - ben.d - 45) * .09, 0, 7);      // çok önde giden bekler
     m.frenl = 0; for (const o of hep) if (o !== m && o.d > m.d && o.d - m.d < 9 + Math.max(0, m.v - o.v) * 1.3 && Math.abs(o.x - m.hx) < EN + .5) { const y = [o.x + 2.9, o.x - 2.9].filter(x => Math.abs(x) < X - .3).sort((a, b) => Math.abs(a - m.x) - Math.abs(b - m.x))[0]; if (y !== undefined) m.hx = y; if (Math.abs(o.x - m.x) < EN + .15 && o.d - m.d < UZUN + 3.5) { hv = Math.min(hv, o.v - .8); m.frenl = m.v > o.v + 2 ? 1 : 0; } }
@@ -31,11 +31,11 @@ function surus(m, h) {
   }
   if (durum === 'bitis' || m.bitti) { hv = m.d > Y.BOY + 330 ? 0 : 24; if (m.ben) m.frenl = m.v > 25 ? 1 : 0; } if (!gaz) hv = 0;
   const ov = m.v; m.v += sinir((hv - m.v) * 2.2, -(m.frenl || m.bitti ? AYAR.fren : 7), AYAR.ivme * (1.25 - .85 * sinir(m.v / AYAR.hiz, 0, 1))) * h; if (m.v < .02 && hv === 0) m.v = 0;
-  m.vx += (hvx - m.vx) * (1 - Math.exp(-h * AYAR.tut)); m.it *= Math.exp(-h * 4); const ox = m.x; m.x += (m.vx + m.it) * h; m.d += m.v * h / Math.max(.5, 1 - k * m.x * .0);
-  if (Math.abs(m.x) > X) { const y = Math.sign(m.x), c = (m.vx + m.it) * y; m.x = y * X; if (c > 2.2) bariyer(m, c); m.vx = Math.min(m.vx * y, 0) * y; m.it = c > .5 ? -y * Math.min(3.2, c * .28) : m.it * .5; if (c > .3) { m.surt = .12; m.v -= Math.min(m.v * .35, 8) * h; } } m.surt = Math.max(0, (m.surt || 0) - h);
+  m.vx += (hvx - m.vx) * (1 - Math.exp(-h * AYAR.tut)); m.it *= Math.exp(-h * 4); const ox = m.x; m.x += (m.vx + m.it) * h; m.d += m.v * h;
+  if (Math.abs(m.x) > X) { const y = Math.sign(m.x), c = (m.vx + m.it) * y; m.x = y * X; if (c > 2.2) bariyer(m, c); m.vx = Math.min(m.vx * y, 0) * y; m.it = c > .5 ? -y * Math.min(3.2, c * .28) : m.it * .5; if (hvx * y > .7) { m.surt = .12; m.v -= Math.max(0, m.v - 24) * Math.min(1.1, .45 + hvx * y * .12) * h; } } m.surt = Math.max(0, (m.surt || 0) - h);      // bariyere sürttükçe yavaşlar
   /* gövde: yay ve amortisör gibi yatar, frende burnu iner */
   const av = (m.v - ov) / h, ay = (m.vx - (m.ovx || 0)) / h * .5 + k * m.v * m.v; m.ovx = m.vx; m.yatV += ((sinir(ay * .0035, -.07, .07) - m.yat) * 130 - m.yatV * 13) * h; m.yat += m.yatV * h; m.burV += ((sinir(av * -.0026, -.035, .045) - m.bur) * 120 - m.burV * 12) * h; m.bur += m.burV * h;
-  const yh = Math.atan2(m.vx + m.it, Math.max(9, m.v)) * 1.25; m.yaw += (yh - m.yaw) * (1 - Math.exp(-h * 9)); m.don += m.v * h / .33; const ta = m.ben ? dir * .42 * (1 - .5 * m.v / AYAR.hiz) + k * 2.7 : yh * 1.2 + k * 2.7; m.teker += (ta - m.teker) * (1 - Math.exp(-h * 14));
+  const yh = Math.atan2(m.vx + m.it, Math.max(9, m.v)) * 1.25; m.yaw += (yh - m.yaw) * (1 - Math.exp(-h * 9)); { const pay = Math.max(0, 7.20 - Math.abs(m.x) - .93) / 2.2; if (Math.sign(m.yaw) === Math.sign(m.x) || pay < .2) m.yaw = sinir(m.yaw, -Math.max(pay, .01), Math.max(pay, .01)); } m.don = (m.don + Math.min(m.v * 2.6, 17) * h) % 6.28318531; const ta = m.ben ? dir * .42 * (1 - .5 * m.v / AYAR.hiz) + k * 2.7 : yh * 1.2 + k * 2.7; m.teker += (ta - m.teker) * (1 - Math.exp(-h * 14));
 }
 function bariyer(m, c) { m.v *= 1 - sinir(c * .012, .03, .16); if (Math.abs(m.d - ben.d) < 60) { m.kiv = Math.min(1, c / 8); } if (m.ben) { sarsinti = sinir(c * .06, .15, .7); bip(rast(120, 190), 45, .28, 'square', .07); bip(rast(1500, 2300), 500, .16, 'sawtooth', .03); } }
 /* arabalar katıdır: iç içe geçen çift aynı adımda ayrılır; çocuğun yolunu yalnız bariyere dayanmış araba keser */
@@ -59,7 +59,7 @@ function adim(dt) {
 /* ---------- çizim ---------- */
 const kon = {}, kam = {}, bakis = {}, kp = new T.Vector3(), kb = new T.Vector3(); let kYaw = 0, kFov = 60, kx = 0, ilk = 1;
 function yerles() {
-  for (const m of hep) { Y.nokta(m.d, m.x, kon); const g = m.m.g, a1 = Y.nokta(m.d + 1.35, m.x, kam).y, a2 = Y.nokta(m.d - 1.35, m.x, kam).y; g.position.set(kon.x, (a1 + a2) / 2, kon.z); g.rotation.set(Math.atan2(a1 - a2, 2.7), -kon.a - m.yaw, -Y.yatik(m.d)); m.m.t.forEach((t, i) => t.rotation.set(-m.don % 6.28318, i < 2 ? -m.teker : 0, 0)); m.m.govde && m.m.govde.rotation.set(m.bur, 0, m.yat); m.m.fren(m.frenl); }
+  for (const m of hep) { Y.nokta(m.d, m.x, kon); const g = m.m.g, a1 = Y.nokta(m.d + 1.35, m.x, kam).y, a2 = Y.nokta(m.d - 1.35, m.x, kam).y; g.position.set(kon.x, (a1 + a2) / 2, kon.z); g.rotation.set(Math.atan2(a1 - a2, 2.7), -kon.a - m.yaw, -Y.yatik(m.d)); m.m.t.forEach((t, i) => t.rotation.set(-m.don, i < 2 ? -m.teker : 0, 0)); m.m.govde && m.m.govde.rotation.set(m.bur, 0, m.yat); m.m.fren(m.frenl); }
 }
 function ciz(dt) {
   yerles(); const s = sarsinti * sarsinti * .3;
@@ -74,7 +74,12 @@ function ciz(dt) {
 function fovla(f) { const y = Math.tan(f * Math.PI / 360) * .74; K.fov = Math.min(100, Math.max(f * .62, Math.atan(y / K.aspect) * 360 / Math.PI)); K.updateProjectionMatrix(); }
 let sonHiz = -1, sonSira = -1;
 function hud() { const v = Math.round(ben.v * 3.6), n = siraNo(ben); if (v !== sonHiz) { sonHiz = v; $('#hiz b').textContent = v; } if (n !== sonSira) { sonSira = n; $('#sira').textContent = n; } hep.forEach((m, i) => noktalar[i].style.left = sinir(m.d / Y.BOY, 0, 1) * 100 + '%'); $('#dir svg').style.transform = `rotate(${dir * AYAR.tur}rad)`;
+  if (yagS) { const sur = durum === 'yaris' || durum === 'bitis'; yagS.gain.value += ((durum === 'menu' ? .018 : .030) - yagS.gain.value) * .05; lasS.gain.value += ((sur ? .10 * (ben.v / AYAR.hiz) ** 1.5 : 0) - lasS.gain.value) * .1; lasF.frequency.value = 450 + ben.v * 16 + Math.abs(ben.vx) * 40; }
   if (motorSes) { const o = (ben.v / 11.5) % 1 * .55 + .45; motorSes.gain.value += (((durum === 'yaris' || durum === 'bitis') ? .05 : 0) - motorSes.gain.value) * .1; motorOsc.frequency.value = ben.v > 42 ? 118 : 48 + o * 78; } }
+
+/* ---------- yağmur ve ıslak lastik sesi: süzülmüş gürültü ---------- */
+let yagS, lasS, lasF; function yagmurSes() { if (!ac || yagS) return; try { const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let a = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a = a * .6 + w * .4; d[i] = a * (.8 + (Math.random() < .002 ? 1.6 : 0)); } for (let i = 0; i < 2000; i++) d[i] = d[i] * i / 2000 + d[n - 2000 + i] * (1 - i / 2000);
+    const kur = (tur, f, q) => { const k = ac.createBufferSource(), s = ac.createBiquadFilter(), g = ac.createGain(); k.buffer = b; k.loop = true; k.loopStart = 2000 / ac.sampleRate; s.type = tur; s.frequency.value = f; s.Q.value = q; g.gain.value = 0; k.connect(s).connect(g).connect(ac.destination); k.start(0, Math.random()); return [g, s]; }; [yagS] = kur('highpass', 1400, .3); [lasS, lasF] = kur('bandpass', 700, .5); } catch (e) { yagS = null; } }
 
 /* ---------- direksiyon: parmak çarkın çevresinde döner; göreli, sıçramaz ---------- */
 const cark = $('#dir'); let pr = null; const aciAl = e => { const r = cark.getBoundingClientRect(); return [Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2), Math.hypot(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) / r.width]; };
@@ -87,7 +92,7 @@ addEventListener('contextmenu', e => e.preventDefault()); document.addEventListe
 /* ---------- akış ---------- */
 const goster = (...a) => ['#menu', '#ust', '#geri', '#son', '#surus'].forEach(s => $(s).hidden = !a.includes(s));
 async function basla() {
-  if (durum === 'geri') return; sesAc(420); sus(); kur(); durum = 'geri'; ilk = 1; goster('#ust', '#geri', '#surus');
+  if (durum === 'geri') return; sesAc(420); yagmurSes(); sus(); kur(); durum = 'geri'; ilk = 1; goster('#ust', '#geri', '#surus');
   for (const n of [3, 2, 1]) { const g = $('#geri'); g.textContent = n; g.classList.remove('pat'); g.offsetWidth; g.classList.add('pat'); await Promise.all([Promise.race([de('n' + n), bekle(1300)]), bekle(850)]); }
   goster('#ust', '#surus'); durum = 'yaris'; fx.turbo();
 }
@@ -95,7 +100,7 @@ function bitir() { durum = 'bitis'; bitZ = 0; pr = null; dirHedef = 0; freni = 0
 $('#basla').onclick = $('#yine').onclick = basla;
 $('#renk').innerHTML = RENK.map((r, i) => `<button class="kutu" style="background:${r}" aria-label="${['Kırmızı', 'Mavi', 'Sarı', 'Yeşil', 'Beyaz', 'Mor'][i]}"></button>`).join('');
 const renkSec = i => { secili = i; [...$('#renk').children].forEach((b, k) => { b.classList.toggle('sec', k === i); b.setAttribute('aria-pressed', k === i); }); try { localStorage.setItem('col-yarisi-renk', i); } catch (e) {} const r = RENK.filter((_, k) => k !== i); hep.forEach((m, k) => { const c = m.ben ? RENK[i] : r[k - 1]; m.m.renk(c); noktalar[k].style.background = c; }); };
-[...$('#renk').children].forEach((b, i) => b.onclick = () => { sesAc(420); renkSec(i); });
+[...$('#renk').children].forEach((b, i) => b.onclick = () => { sesAc(420); yagmurSes(); renkSec(i); });
 const noktalar = [...Array(6)].map((_, i) => { const e = document.createElement('i'); if (!i) e.className = 'ben'; $('#yol').append(e); return e; });
 const boyutla = () => { const r = $('#sahne').getBoundingClientRect(); G.boyut(r.width, r.height); };
 let once = 0; function dongu(t) { requestAnimationFrame(dongu); const g = t - once; once = t; if (window.DENE?.el || document.hidden) return; const dt = Math.min(.05, g / 1000 || .016); G.hizOlc(g); adim(dt); ciz(dt); }
