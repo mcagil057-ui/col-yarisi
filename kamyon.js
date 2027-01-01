@@ -45,8 +45,9 @@ function kur() {
 function yerY(a, b) {
   let h = 0; for (const r of [rampa, eski]) if (r && b > r.d && b < r.d + RB) for (const s of SERIT) if (Math.abs(a - s) < 2.5) h = Math.max(h, rampaYuk((b - r.d) / RB));
   for (const t of tumsek) { const u = (b - t.d) / TB + .5; if (u > 0 && u < 1 && Math.abs(a - t.x) < t.w) h = Math.max(h, tumYuk(u, t.h) * yum(t.w, t.w - 1.6, Math.abs(a - t.x))); }
-  for (const o of araclar) { const e = Math.abs(b - o.d), f = Math.abs(a - o.x); if (e < o.E + 1 && f < o.B + .3) { const H = o.Y * (.58 - .22 * o.ez), q = sinir(e - o.E, 0, 1), p = sinir((f - o.B) / .3, 0, 1); h = Math.max(h, (H - 1 + Math.sqrt(1 - q * q)) * (1 - p)); } } return h;      // 1 m yarıçaplı teker kenardan tırmanır
+  for (const o of araclar) { const e = Math.abs(b - o.d), f = Math.abs(a - o.x); if (e < o.E + 1.3 && f < o.B + .3) { const H = o.Y * (.58 - .22 * o.ez), q = sinir((e - o.E) / 1.3, 0, 1), p = sinir((f - o.B) / .3, 0, 1); h = Math.max(h, (H - 1 + Math.sqrt(1 - q * q)) * (1 - p)); } } return h;      // 1 m yarıçaplı teker kenardan tırmanır
 }
+const ayak = t => { const c = Math.cos(sap), q = Math.sin(sap); return yerY(x + t.x * c - t.z * q, d + t.x * q + t.z * c); };      // tekerin dönmüş kamyondaki gerçek yeri
 function ezMi(dt) {
   for (const o of araclar) { if (o.d < d - 9 || o.d > d + 9) continue;
     for (const t of tek) { const b = d + t.z, a = x + t.x, e = Math.abs(b - o.d), alt = y + t.c + Math.sin(yun) * t.z; if (e < o.E + .75 && Math.abs(a - o.x) < o.B + .5 && alt < o.Y * (1 - .64 * o.ez)) { if (!o.hedef) { o.hedef = .01; vur(o); } o.hedef = Math.min(1, Math.max(o.hedef, (1 - (alt + sinir(e - o.E, 0, 1)) / o.Y) / .64, t.z < 0 && e < o.E ? 1 : .55)); } }      // tavan, tekerin altına kadar çöker
@@ -107,16 +108,17 @@ function fizik(h) {
   if (hava) {
     hava.t += h; y += vy * h; vy -= G0 * h; const u = sinir(hava.t / hava.sure, 0, 1), k = yum(.10, .86, u);
     yun = hava.iyi ? hava.yun0 * (1 - yum(0, .25, u)) + k * Math.PI * 2 * hava.tak + .0 : hava.yun0 * (1 - 1.3 * u); if (hava.yan) { hava.yanT = Math.min(1, hava.yanT + h / .95); yat = hava.yan * yum(0, 1, hava.yanT) * Math.PI * 2; }
-    for (const t of tek) t.c += (-.46 - t.c) * Math.min(1, h * 7); const yr = vy < 0 && u > .55 ? Math.max(...tek.map(t => yerY(x + t.x, d + t.z))) + .46 : 0; if (y <= yr) { y = yr; indi(); } return;      // sarkan teker yere değdiği an
+    for (const t of tek) t.c += (-.46 - t.c) * Math.min(1, h * 7); const yr = vy < 0 && u > .55 ? Math.max(...tek.map(t => ayak(t))) + .46 : 0; if (y <= yr) { y = yr; indi(); } return;      // sarkan teker yere değdiği an
   }
   const rr = q && d + DIN > q.d && d < q.d + RB ? q : null;
-  for (const t of tek) { t.h = yerY(x + t.x, d + t.z); }
+  for (const t of tek) { t.h = ayak(t); }
   if (rr) {                                    // rampada gövde yüzeye yapışır, tepede fırlar
     const on = d + DIN > rr.d + RB ? rampaYuk(1) + (d + DIN - rr.d - RB) * .546 : tek[0].h, ar = tek[2].h, hy = (on + ar) / 2, hp = Math.atan2(on - ar, 2 * DIN), k = 1 - Math.exp(-h * (26 + 110 * yum(rr.d - 1, rr.d + 3, d))); y += (hy - .2 - y) * k; yun += (hp - yun) * k; yat *= 1 - k; vy = wy = wr = 0; for (const t of tek) t.c = .2;
     if (d >= rr.d + RB - .25) ucur(rr); return;
   }
-  let F = 0, My = 0, Mr = 0, it = 0; for (const t of tek) { const p = y + Math.sin(yun) * t.z + Math.sin(yat) * t.x, c = t.h - p; if (c > 0) { const hz = vy + wy * t.z + wr * t.x, f = Math.max(0, 14 * c - 1.7 * hz); F += f; My += f * t.z; Mr += f * t.x; if (c > .6) it = Math.max(it, c - .6); } t.c = sinir(c, -.46, .6); }
+  let F = 0, My = 0, Mr = 0, it = 0; for (const t of tek) { const p = y + Math.sin(yun) * t.z + Math.sin(yat) * t.x, c = t.h - p; if (c > 0) { const hz = vy + wy * t.z + wr * t.x, f = Math.max(0, 14 * c - 1.7 * hz); F += f; My += f * t.z; Mr += f * t.x; if (c > .6) it = Math.max(it, c - .6); } t.c = sinir(c, -.46, .95); }
   if (it) { y += it * .35; if (vy < 0) vy *= -.24; else vy = Math.max(vy, Math.min(4.2, it * 9)); } vy += (F - G0) * h; wy += (My / 2.3 - yun * 5) * h; wr += (Mr / 1.7 - yat * 7 + sinir(vx, -14, 14) * 1.3) * h; wy *= 1 - h * .8; wr *= 1 - h * 1.5; y += vy * h; yun = sinir(yun + wy * h, -.5, .55); yat = sinir(yat + wr * h, -.32, .32); if (y < -.55) { y = -.55; vy = Math.max(0, vy); }
+  const ac = tek.map(t => ayak(t) - (y + Math.sin(yun) * t.z + Math.sin(yat) * t.x)), dip = Math.max(0, ...ac.map(c => c - .95)); y += dip; tek.forEach((t, i) => { t.c = sinir(ac[i] - dip, -.46, .95); });      // teker zeminin altına inemez, gövde kalkar
   ezMi(h);
 }
 function nesneler(h) {

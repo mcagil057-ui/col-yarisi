@@ -1,6 +1,6 @@
 /* Gökyüzü Jeti: oyun kuralları. Görüntü jet-goruntu.js, dünya jet-dunya.js içinde. */
 import * as T from './three.module.min.js';
-import { S, K, R, AC, yukle, jetYap, parca, patla, goruntu, boyut as grBoyut, hizOlc, kalite, irtifa, cx, YOL } from './jet-goruntu.js';
+import { S, K, R, AC, yukle, jetYap, netYap, parca, patla, goruntu, boyut as grBoyut, hizOlc, kalite, irtifa, cx, YOL } from './jet-goruntu.js';
 import { U, yum, pl, Dn } from './jet-dunya.js';
 import { $, rast, tam, sinir, bekle, sesYukle, sus, de, sesAc, ac, motorSes, motorOsc, bip, fx, soru, soruAc, yildizlar, kapat } from './ortak.js';
 
@@ -28,6 +28,7 @@ function nesneKur() {
   halka = new T.InstancedMesh(new T.TorusGeometry(5.2, .42, 12, 44), new T.MeshStandardMaterial({ color: '#ffbe3c', metalness: 1, roughness: .2, emissive: '#ff6a08', emissiveIntensity: 1.1 }), 8); halka.frustumCulled = false; halka.count = 0; S.add(halka);
   mermi = new T.InstancedMesh(new T.BoxGeometry(.16, .16, 5), new T.MeshBasicMaterial({ color: new T.Color(9, 5.5, 1.6) }), 40); mermi.frustumCulled = false; mermi.count = 0; S.add(mermi);
   const f = new T.CylinderGeometry(.14, .14, 2.6, 8); f.rotateX(Math.PI / 2); fuze = new T.InstancedMesh(f, new T.MeshStandardMaterial({ color: '#dcdcd6', roughness: .4, metalness: .3 }), 12); fuze.frustumCulled = false; fuze.count = 0; S.add(fuze);
+  netYap(robot[0], [.34, .37, .45]); netYap(robot[1], [1.5, .10, .04]); netYap(goz, [7, .9, .25], 1); netYap(halka, [2.4, .95, .08], .7);
 }
 function kur() {
   hedefler = []; halkalar = []; mermiler = []; fuzeler = []; d = v = x = y = hx = hy = yat = bur = turbo = sars = durakNo = vurulan = buhar = atis = nit = 0; yakit = 1; soru.ilkte = 0; soru.sayi = AYAR.soruSayisi; soru.enBuyuk = AYAR.enBuyuk; jet.renk(RENK[secili]);
