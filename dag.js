@@ -65,7 +65,7 @@ function ciz(dt) {
   yerles(); const s = sarsinti * sarsinti * .3;
   if (durum === 'menu') { Y.nokta(ben.d, ben.x, kon); const a = .62 + Math.sin(menuA * .2) * .5; K.position.set(kon.x + Math.sin(a) * 6.4, kon.y + 1.35 + Math.sin(menuA * .27) * .25, kon.z + Math.cos(a) * 6.4); K.lookAt(kon.x, kon.y + .75, kon.z); fovla(46); ilk = 1; }
   else {
-    const f = ilk ? 1 : 1 - Math.exp(-dt * 7), b = durum === 'bitis' ? Y.yum(.3, 2.4, bitZ) : 0; kx += (ben.x - kx) * (ilk ? 1 : 1 - Math.exp(-dt * 9)); kYaw += (ben.yaw * .35 - kYaw) * f; ilk = 0; const uz = 6.1 + ben.v * .012 + b * 1.5;
+    const f = ilk ? 1 : 1 - Math.exp(-dt * 7), b = durum === 'bitis' ? Y.yum(.3, 2.4, bitZ) : 0; kx += (ben.x - kx) * (ilk ? 1 : 1 - Math.exp(-dt * 9)); kYaw += (ben.yaw * .35 - kYaw) * f; ilk = 0; const uz = 6.1 + ben.v * .012 + b * 1.5 + (K.aspect > 1 ? .5 + 1.9 * (1 - sinir(ben.v / AYAR.hiz, 0, 1)) : 0);      // yatay ekranda kalkışta araba alttan kesilmesin
     Y.nokta(ben.d - uz, kx * .96 - kYaw * 3.5 + b * 2.6, kam); Y.nokta(ben.d + 13, kx * .9 + kYaw * 5, bakis); const y0 = ben.m.g.position.y; kp.set(kam.x, Math.max(kam.y + 1.1, y0 * .55 + kam.y * .45 + 2.15 - b * .7), kam.z); K.position.copy(kp).add(kb.set(Math.sin(zaman * 47) * s, Math.sin(zaman * 59 + 1) * s, 0)); K.lookAt(bakis.x, bakis.y * .6 + y0 * .4 + 1.0, bakis.z); K.rotateZ(-Y.yatik(ben.d) * .4 - dir * .012 * ben.v / AYAR.hiz); fovla(55 + 11 * ben.v / AYAR.hiz);
   }
   G.goruntu(dt, { hep, ben, durum, zaman, dir }); hud();
@@ -104,12 +104,12 @@ const renkSec = i => { secili = i; [...$('#renk').children].forEach((b, k) => { 
 [...$('#renk').children].forEach((b, i) => b.onclick = () => { sesAc(420); yagmurSes(); renkSec(i); });
 const noktalar = [...Array(6)].map((_, i) => { const e = document.createElement('i'); if (!i) e.className = 'ben'; $('#yol').append(e); return e; });
 $('#c').addEventListener('webglcontextlost', e => { e.preventDefault(); }); $('#c').addEventListener('webglcontextrestored', () => location.reload());      // telefon ekran kartını geri alırsa sayfa kendini yeniler
-const boyutla = () => { const r = $('#sahne').getBoundingClientRect(); G.boyut(r.width, r.height); };
+const boyutla = () => { const r = $('#c').getBoundingClientRect(); if (r.width > 0 && r.height > 0) G.boyut(r.width, r.height); };
 let once = 0; function dongu(t) { requestAnimationFrame(dongu); const g = t - once; once = t; if (window.DENE?.el || document.hidden) return; const dt = Math.min(.05, g / 1000 || .016); G.hizOlc(g); adim(dt); ciz(dt); }
 document.addEventListener('visibilitychange', () => { once = performance.now(); if (document.hidden) hepsiBirak(); if (ac) document.hidden ? ac.suspend() : ac.resume(); });
 (async () => {
   try { await G.yukle($('#c'), p => $('#dolu').style.width = p * 100 + '%'); } catch (e) { console.error(e); $('#yukle').hidden = true; $('#hata').hidden = false; return; }
-  hep = [...Array(6)].map((_, i) => ({ no: i, ben: !i, m: G.arabaYap(RENK[i]) })); ben = hep[0]; rakip = hep.slice(1); kur(); renkSec(secili); boyutla(); addEventListener('resize', boyutla); sesYukle();
+  hep = [...Array(6)].map((_, i) => ({ no: i, ben: !i, m: G.arabaYap(RENK[i]) })); ben = hep[0]; rakip = hep.slice(1); kur(); renkSec(secili); boyutla(); addEventListener('resize', boyutla); addEventListener('orientationchange', () => setTimeout(boyutla, 350)); sesYukle();
   if (location.search.includes('dene')) window.DENE = { T, K, S, G, Y, AYAR, adim, ciz, kur, hep: () => hep, bilgi: () => ({ durum, d: ben.d, x: ben.x, v: ben.v, sira: siraNo(ben), dir, zaman, sarsinti, freni }), koy: (d, v, x = 0) => { ben.d = d; ben.v = v; ben.x = x; ilk = 1; }, durumYap: d => { durum = d; goster(...(d === 'yaris' ? ['#ust', '#surus'] : ['#menu'])); }, dir: a => dirHedef = a };
   $('#yukle').hidden = true; goster('#menu'); once = performance.now(); requestAnimationFrame(dongu); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 })();

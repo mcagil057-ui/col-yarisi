@@ -32,7 +32,7 @@ vec3 farlar(vec3 p,vec3 n){ vec3 t=vec3(0);
     L=q+f*2.25-vec3(0,.80,0); d=length(L); l=L/max(d,.01); t+=vec3(1.,.035,.015)*(.16+uYon[i].z*.9)*smoothstep(-.1,.75,dot(l,-f))/(d*d+.7)*(.25+.75*doy(dot(n,-l))); }
   return t; }
 /* sis yoğunluğunun kabası (yansıma gibi ucuz yerler için) */
-float sisUz(float d){return 1.-exp(-d*.0019);}
+float sisUz(float d){return 1.-exp(-d*.0011);}
 `;
 const GOKF = `uniform sampler2D uGok; vec3 gok(vec3 d){ float y=asin(clamp(d.y,-1.,1.)),e=(1.5707963-y)/3.1415927*1024./560.; vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5+.14,1.-min(e,.995)); vec3 c=texture2D(uGok,u).rgb; c=pow(c,vec3(2.4))*6.; return c; }`;
 const ucgen = new T.BufferGeometry(); ucgen.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); ucgen.boundingSphere = new T.Sphere(v3(), 1e9);
@@ -71,7 +71,7 @@ export function serit(us, yuk, s0, s1, ad = 2) {
 /* ---------- arazi ---------- */
 const H = 8, KEN = [5.6, 6.4, 7.3, 8.3, 9.3, 10.6, 12.2, 14.2, 17, 20.5, 25, 30, 36], IZ = { };      // KEN: yol kenarı şeridinin yana örnekleri
 function araziHesap() {
-  const [a, b, c, d] = Y.kutu(), p = 520, x0 = a - p, z0 = c - p, w = Math.ceil((b - a + 2 * p) / H), h = Math.ceil((d - c + 2 * p) / H), y = new Float32Array((w + 1) * (h + 1)), uz = new Float32Array((w + 1) * (h + 1)), q = {};
+  const [a, b, c, d] = Y.kutu(), p = 620, x0 = a - p, z0 = c - p, w = Math.ceil((b - a + 2 * p) / H), h = Math.ceil((d - c + 2 * p) / H), y = new Float32Array((w + 1) * (h + 1)), uz = new Float32Array((w + 1) * (h + 1)), q = {};
   for (let j = 0, n = 0; j <= h; j++) for (let i = 0; i <= w; i++, n++) { Y.arazi(x0 + i * H, z0 + j * H, q); y[n] = q.y; uz[n] = q.uz; } Object.assign(IZ, { x0, z0, w, h, y, uz });
   const n = Math.round((Y.SON - Y.BAS) / 2) + 1, m = KEN.length; IZ.ken = [-1, 1].map(s => { const e = new Float32Array(n * m), o = {}; for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) { const S = Y.BAS + i * 2; Y.nokta(S, s * KEN[k], o); if (k < 3) { e[i * m + k] = o.y - [.3, .3, .05][k]; continue; } const y = Y.arazi(o.x, o.z, q).y, eg = sinir(Y.yan(S) * s * 2 - .2, 0, 1), d = KEN[k] - 7.3, zf = sinir(d / 2.5, 0, 1) * sinir((36 - KEN[k]) / 9, 0, 1);      // kayalık: çıkıntılar, basamaklar
       const r1 = Y.fbm(o.x * .085 + 50, o.z * .085 + y * .06, 3), r2 = Y.fbm(o.x * .31, o.z * .31 + y * .2, 2), b = Math.abs(2 * r1 - 1); e[i * m + k] = y + zf * eg * ((.34 - b) * 5.2 + (r2 - .5) * 2.1) + zf * (1 - eg) * (r1 - .5) * 1.4; } return e; });
@@ -87,7 +87,7 @@ function araziYap() {
       vec2 ub=(b.x>b.y?u1:u2)*.23+.1; vec3 ku=texture2D(uKaya,ub).rgb, kb=texture2D(uKayaN,ub).rgb-.5; k=mix(vec3(.085,.080,.073),k*k*1.15,.62)*(.45+2.6*ku.g); kn=kn*.75+kb*1.3; { float ak=texture(uG3,vP*vec3(.21,.018,.21)).r, by=texture(uG3,vP*vec3(.035,.09,.035)+.6).r; k*=mix(1.,.42,smoothstep(.52,.72,ak)); k*=.68+.65*by; } k=mix(k,k*vec3(1.25,1.02,.78),smoothstep(.45,.75,gr)); vec3 z=texture2D(uZemin,vP.xz*.2).rgb; z*=z; vec3 z2=texture2D(uZemin,vP.zx*.037+.2).rgb; z*=.55+z2*2.2;
       float e=1.-n.y; float kay=smoothstep(.25,.44,e+(gr-.5)*.28+(g2-.5)*.16+kn.z*.12); vec3 c=mix(z*mix(vec3(1.25,1.1,.8),vec3(.8,1.05,.75),gr),k*1.25,kay);
       float ck=smoothstep(8.6,7.2,vU+(g2-.5)*1.6); vec3 cak=vec3(.085,.082,.075)*(.45+1.3*texture2D(uKaya,vP.xz*.9).g)*(.7+g2*.6); c=mix(c,cak,ck*(1.-kay));       // yol kenarı çakılı
-      c*=mix(1.,.62,smoothstep(40.,140.,vU)*(1.-kay)); c=mix(c,vec3(.030,.040,.022)*(.5+1.1*g2),smoothstep(150.,420.,vU)*.75);       // ormanın altı koyu
+      c*=mix(1.,.62,smoothstep(40.,140.,vU)*(1.-kay)); c=mix(c,vec3(.030,.040,.022)*(.5+1.1*g2),smoothstep(150.,420.,vU)*.75); { float uzk=smoothstep(140.,420.,d); float tp=texture(uG3,vP*vec3(.085,.05,.085)).r, ty=texture(uG3,vP*vec3(.019,.011,.019)+.4).r; c*=mix(1.,.35+1.5*smoothstep(.30,.72,tp*.6+ty*.4),uzk); c=mix(c,vec3(.10,.10,.095)*(.5+ty),uzk*smoothstep(.30,.48,1.-n.y)*.7); }       // ormanın altı koyu
       float yk=smoothstep(160.,20.,d); vec3 tx=vec3(-n.z,0,n.x); tx=normalize(tx+1e-4); vec3 ty=cross(n,tx); vec3 N=normalize(n+(tx*kn.x+ty*kn.y)*1.5*kay*yk);
       vec3 L=sh(N)*mix(.62,1.,doy(n.y))+gunes(N); vec3 o=c*L; vec3 V=normalize(uKam-vP); float F=pow(1.-doy(dot(N,V)),5.); o+=sh(reflect(-V,N))*(.02+.30*F)*mix(.35,1.,kay)*yk;      // ıslak parıltı
       o+=c*farlar(vP,N)*1.3; gl_FragColor=vec4(o,1.); }` });
@@ -196,7 +196,7 @@ function asamalar() {
   AS.kop = tam('uniform sampler2D tA,tD; void main(){ gl_FragColor=vec4(texture2D(tA,vU,0.).rgb,1.); gl_FragDepth=texture2D(tD,vU).r; }', { tA: { value: null }, tD: { value: null } }, { depthTest: true, depthWrite: true, depthFunc: T.AlwaysDepth }); AS.kop.renderOrder = -10; YOL.add(AS.kop);
   /* hacimli sis: ışın boyunca 3 boyutlu gürültü; vadide yoğun, yukarıda seyrek. Araba ışıklarının sisteki payı ışın üzerinde kapalı biçimde toplanır */
   AS.sis = tam(GOKF + `uniform sampler2D tD; uniform mat4 uTP,uTV; uniform vec2 uNF; uniform float uYer; uniform int uAdim;
-    float yog(vec3 p,float t){ float y=p.y-uYer; float a=texture(uG3,p*vec3(.0042,.0075,.0042)+vec3(uT*.004,0,uT*.0022)).r, b=texture(uG3,p*vec3(.017,.026,.017)+vec3(uT*.012,-uT*.004,0)).r; float k=smoothstep(.34,.80,a*.72+b*.28); float al=exp(-max(y+6.,0.)*.022); return (.00022+.0013*al)*exp(-max(y-30.,0.)*.016)+k*.0075*(.30+.95*al)*smoothstep(8.,70.,t)*exp(-max(y-15.,0.)*.024); }
+    float yog(vec3 p,float t){ float y=p.y-uYer; float a=texture(uG3,p*vec3(.0042,.0075,.0042)+vec3(uT*.004,0,uT*.0022)).r, b=texture(uG3,p*vec3(.017,.026,.017)+vec3(uT*.012,-uT*.004,0)).r; float k=smoothstep(.47,.80,a*.72+b*.28); float al=exp(-max(y+6.,0.)*.022); return (.00014+.00050*al)*exp(-max(y-30.,0.)*.016)+k*.0066*(.10+1.05*al)*smoothstep(8.,70.,t)*exp(-max(y-15.,0.)*.024); }
     float cz(vec3 o,vec3 d,vec3 p,float m,float k){ vec3 q=p-o; float b=dot(q,d),h=sqrt(max(dot(q,q)-b*b,0.)+k); return (atan((m-b)/h)-atan(-b/h))/h; }
     void main(){ float z=texture2D(tD,vU).r; vec4 h=uTP*vec4(vU*2.-1.,z*2.-1.,1.); vec3 v=h.xyz/h.w; float uz=length(v); vec3 d=normalize((uTV*vec4(v,0.)).xyz); if(z>.99999) uz=620.; uz=min(uz,1500.);
       float j=ign(gl_FragCoord.xy), T=1., on=0.; vec3 I=vec3(0); float gu=doy(dot(d,uGun)); vec3 ust=mix(uSisR,gok(normalize(vec3(d.x,max(d.y,.06)+.12,d.z))),.35)*(.92+.55*pow(gu,6.));
@@ -210,7 +210,7 @@ function asamalar() {
   AS.renk = tam(`uniform sampler2D tA,tB; uniform float uPoz; vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
     void main(){ vec3 c=texture2D(tA,vU).rgb+texture2D(tB,vU).rgb*.55; c*=uPoz; vec2 q=vU-.5; c*=1.-dot(q,q)*.55; c=aces(c*.86); float l=dot(c,vec3(.25,.65,.10)); c=mix(vec3(l),c,1.06); c=mix(c,c*vec3(.95,1.,1.05),1.-l); c=pow(c,vec3(1./2.2)); gl_FragColor=vec4(c,dot(c,vec3(.299,.587,.114))); }`, { tA: { value: null }, tB: { value: null }, uPoz: { value: .5 } });
   AS.son = tam(`uniform sampler2D tA; uniform vec2 uP; void main(){ vec4 m=texture2D(tA,vU); float a=texture2D(tA,vU+uP*vec2(-.5,-.5)).a,b=texture2D(tA,vU+uP*vec2(.5,-.5)).a,c=texture2D(tA,vU+uP*vec2(-.5,.5)).a,d=texture2D(tA,vU+uP*vec2(.5,.5)).a; float mn=min(m.a,min(min(a,b),min(c,d))),mx=max(m.a,max(max(a,b),max(c,d))); vec3 o=m.rgb;
-    if(mx-mn>max(.035,mx*.09)){ vec2 g=vec2(-((a+b)-(c+d)),((a+c)-(b+d))); float r=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008)); g=clamp(g*r,-8.,8.)*uP; vec3 A=.5*(texture2D(tA,vU+g*(1./3.-.5)).rgb+texture2D(tA,vU+g*(2./3.-.5)).rgb); vec3 B=A*.5+.25*(texture2D(tA,vU-g*.5).rgb+texture2D(tA,vU+g*.5).rgb); float l=dot(B,vec3(.299,.587,.114)); o=l<mn||l>mx?A:B; }
+    if(mx-mn>max(.035,mx*.09)){ vec2 g=vec2(-((a+b)-(c+d)),((a+c)-(b+d))); float r=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008)); g=clamp(g*r,-8.,8.)*uP; vec3 A=.5*(texture2D(tA,vU+g*(1./3.-.5)).rgb+texture2D(tA,vU+g*(2./3.-.5)).rgb); vec3 B=A*.5+.25*(texture2D(tA,vU-g*.5).rgb+texture2D(tA,vU+g*.5).rgb); float l=dot(B,vec3(.299,.587,.114)); o=l<mn||l>mx?A:B; } else { vec3 y=.25*(texture2D(tA,vU+vec2(uP.x,0)).rgb+texture2D(tA,vU-vec2(uP.x,0)).rgb+texture2D(tA,vU+vec2(0,uP.y)).rgb+texture2D(tA,vU-vec2(0,uP.y)).rgb); o=clamp(o+(o-y)*.45,0.,1.); }
     gl_FragColor=vec4(o+(ign(gl_FragCoord.xy)-.5)/255.,1.); }`, { tA: { value: null }, uP: { value: new T.Vector2() } });
 }
 const hedef = (w, h, o = {}) => new T.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { type: T.HalfFloatType, depthBuffer: false, ...o });
@@ -234,7 +234,7 @@ export function goruntu(dt = 0, d) {
 export const ayar = { poz: v => AS.renk.material.uniforms.uPoz.value = v, RT, AS, U };
 
 /* ---------- yavaş cihazda kalite kademeli düşer; her yarışın geri sayımında bir kademe yükselmeyi yeniden dener ---------- */
-const KADEME = [{ olcek: .85 }, { olcek: .72, yagmur: .7 }, { olcek: .60, sis: 4, adim: 10, yans: 15 }, { olcek: .5, yagmur: .5 }], ol = { n: 0, t: 0, k: 0, kil: 0, once: 0 };
+const KADEME = [{ adim: 10, yans: 16 }, { olcek: .85, yagmur: .7 }, { olcek: .76, sis: 4, yans: 13 }, { olcek: .66, yagmur: .5 }], ol = { n: 0, t: 0, k: 0, kil: 0, once: 0 };
 export function hizOlc(ms) {
   if (ol.dur || ms > 250) return; ol.n++; if (Math.abs(ms - 33.3) < 2.5) ol.kil++; if (ol.n < 20) return; ol.t += ms; if (ol.n < 70) return; const ort = ol.t / 50, kil = ol.kil > 60; ol.n = ol.t = ol.kil = 0; kalite.ms = ort;
   if (ol.k === 2 && kil && ol.once > 32 && ol.once < 35) { kalite.olcek = 1; kalite.ad = '30 kilit'; ol.dur = true; boyut(...boyutXY); return; }      // telefon 30 kareye kilitliyse kaliteyi düşürmek işe yaramaz
