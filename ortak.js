@@ -45,6 +45,7 @@ export function bip(f0, f1, s, tur = 'square', g = .06, gec = 0) {
   o.connect(k).connect(ac.destination); o.start(t); o.stop(t + s);
 }
 export const fx = {
+  parca: () => bip(420, 90, .16, 'square', .05),
   carp: () => bip(180, 50, .3, 'square', .09), turbo: () => bip(200, 900, .5, 'sawtooth', .05),
   gurle: () => bip(70, 32, 1.3, 'sawtooth', .16), dogru: () => [523, 659, 784, 1047].forEach((f, i) => bip(f, f, .18, 'triangle', .13, i * .08)),
   yanlis: () => bip(260, 170, .3, 'triangle', .13), dur: () => bip(700, 300, .25, 'triangle', .13),

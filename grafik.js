@@ -211,7 +211,7 @@ export class Solucan {
     const j = this.bul(u + this.r * .9, c), t = this.Tt[j], y = this.Sg[j]; up.crossVectors(y, t); this.bas.matrix.makeBasis(y, up, V().copy(t).negate()).scale(this.bas.scale).setPosition(c);
     for (const d of this.delik) { const ic = d.s < u + this.r && d.s > u - this.boy; if (ic && !d.pat) { d.pat = 1; toz(d.x, d.y, d.z, 46, this.r * 1.3, 11); d.yeni = 1; } else if (ic && Math.random() < .55) toz(d.x, d.y, d.z, 2, this.r * 1.05, 6); }
   }
-  carpar(x, y, z, pay) { const c = V(); for (let i = 0; i <= HK; i += 2) { this.bul(this.u - i / HK * this.boy, c); if (Math.abs(c.z - z) < 2.6 && Math.abs(c.x - x) < this.r + pay && c.y > yuk(c.x, -c.z) - this.r * .7 && c.y - y < this.r + 1) return true; } return false; }
+  carpar(x, y, z, pay) { const c = V(); for (let i = 0; i <= HK; i += 2) { this.bul(this.u - i / HK * this.boy, c); const r = this.r * Math.pow(Math.max(0, 1 - Math.max(0, i / HK - .45) / .56), .62); if (r > .6 && Math.abs(c.z - z) < 2.2 && Math.abs(c.x - x) < r + pay && c.y + r > yuk(c.x, -c.z) + .8 && c.y - y < r + .8) return true; } return false; }
   bitti() { return this.u > this.L + this.boy; }
   gizle() { this.ag.visible = this.bas.visible = false; }
 }
