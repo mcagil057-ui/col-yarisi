@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Yağmurlu Dağ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#39434b">
+<link rel="stylesheet" href="stil.css">
+<style>
+html,body{background:linear-gradient(#8d989f,#566068 45%,#2b3133 60%,#1a1d1e) fixed}
+#surus{position:absolute;inset:0;pointer-events:none;z-index:2}
+#dir{position:absolute;left:50%;bottom:max(3.500cqw,env(safe-area-inset-bottom));width:50cqw;aspect-ratio:1;transform:translateX(-62%);pointer-events:auto;touch-action:none;cursor:grab}
+#dir svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1cqw 1.600cqw #0009)}
+#fren{position:absolute;right:5cqw;bottom:calc(max(3.500cqw,env(safe-area-inset-bottom)) + 4cqw);width:19cqw;aspect-ratio:.78;background:none;box-shadow:none;border:0;padding:0;pointer-events:auto;touch-action:none}
+#fren svg{width:100%;height:100%;filter:drop-shadow(0 .8cqw 1.200cqw #0009)} #fren rect{fill:#23272d;stroke:#0b0d10;stroke-width:3} #fren path{stroke:#aeb8c2;stroke-width:4;stroke-linecap:round;fill:none}
+#fren.bas{transform:perspective(40cqw) rotateX(18deg) scale(.95)} #fren.bas rect{fill:#a3211b}
+#hiz{position:absolute;right:4cqw;top:calc(max(4cqw,env(safe-area-inset-top)) + 17cqw);display:flex;align-items:baseline;gap:1cqw;padding:1.200cqw 2.600cqw;font-size:6.500cqw;font-variant-numeric:tabular-nums} #hiz small{font-size:3cqw;opacity:.7}
+#tur,#kapa{display:none!important}
+</style>
+</head>
+<body>
+<main id="sahne">
+  <canvas id="c" aria-label="Yağmurlu dağ yolunda araba yarışı"></canvas>
+  <div id="ust" hidden>
+    <div id="sira" class="kutu" aria-label="Kaçıncısın">0</div>
+    <div id="yol" aria-hidden="true"></div>
+  </div>
+  <div id="surus" hidden>
+    <div id="hiz" class="kutu" aria-hidden="true"><b>0</b><small>km/s</small></div>
+    <div id="dir" role="slider" aria-label="Direksiyon" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"><svg viewBox="-60 -60 120 120"><g fill="none" stroke-linecap="round"><circle r="49" stroke="#0b0d10" stroke-width="15"/><circle r="49" stroke="#2a2f36" stroke-width="11"/><path d="M-49 0A49 49 0 01-35 -34M49 0A49 49 0 0035 -34" stroke="#3c434c" stroke-width="11"/><path d="M-5 -49h10" stroke="#ff3b30" stroke-width="11" stroke-linecap="butt"/><path d="M-43 2C-28 2 -22 -3 -14 -4M43 2C28 2 22 -3 14 -4M0 14V43" stroke="#15181c" stroke-width="13"/><path d="M-43 2C-28 2 -22 -3 -14 -4M43 2C28 2 22 -3 14 -4M0 14V43" stroke="#737d88" stroke-width="5"/></g><circle r="17" fill="#15181c"/><circle r="13" fill="#2f353d"/><path d="M-6 3L0 -7L6 3M-3.500 5.500h7" stroke="#e9edf1" stroke-width="2.400" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+    <button id="fren" class="kutu" aria-label="Fren"><svg viewBox="0 0 40 52"><rect x="3" y="3" width="34" height="46" rx="7"/><path d="M11 13h18M11 22h18M11 31h18M11 40h18"/></svg></button>
+  </div>
+  <div id="yukle" role="status" aria-label="Yükleniyor"><i><b id="dolu"></b></i></div>
+  <section id="menu" hidden>
+    <div><h1>Yağmurlu Dağ</h1><nav id="mod" aria-label="Oyun seç" style="margin-top:5cqw"><a href="./" aria-label="Motor yarışı"><svg viewBox="0 0 50 30"><path d="M3 17l12-5 8 2 6-5 8 1 10 7-8 3H8zM20 9a3.500 3.500 0 117 0 3.500 3.500 0 01-7 0z"/><rect x="5" y="21" width="15" height="6" rx="3"/><rect x="26" y="21" width="15" height="6" rx="3"/></svg></a><a href="jet.html" aria-label="Jet uçuşu"><svg viewBox="0 0 50 30"><path d="M25 1l3 7v5l17 8v3l-17-3-1 4 5 3v1.500H18V28l5-3-1-4-17 3v-3l17-8V8z"/></svg></a><span aria-current="page" aria-label="Canavar kamyon"><svg viewBox="0 0 50 30"><path d="M4 12h8l4-7h13l5 7h12v6H4z"/><circle cx="13" cy="22" r="7"/><circle cx="37" cy="22" r="7"/></svg></span></nav></div>
+    <div id="alt">
+      <div id="renk" role="group" aria-label="Arabanın rengini seç"></div>
+      <button id="basla" class="oyna kutu" aria-label="Oyna"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button>
+    </div>
+  </section>
+  <div id="geri" hidden></div>
+  <section id="son" hidden>
+    <div id="kur" class="pat"></div>
+    <button id="yine" class="oyna kutu" aria-label="Yeniden oyna"><svg viewBox="0 0 24 24"><path d="M12 4V0L6 5.500l6 5.500V7a6 6 0 11-6 6H3a9 9 0 109-9z"/></svg></button>
+    <div class="modlar"><a class="mod" href="./" aria-label="Motor yarışı"><svg viewBox="0 0 50 30"><path d="M3 17l12-5 8 2 6-5 8 1 10 7-8 3H8zM20 9a3.500 3.500 0 117 0 3.500 3.500 0 01-7 0z"/><rect x="5" y="21" width="15" height="6" rx="3"/><rect x="26" y="21" width="15" height="6" rx="3"/></svg></a><a class="mod" href="jet.html" aria-label="Jet uçuşu"><svg viewBox="0 0 50 30"><path d="M25 1l3 7v5l17 8v3l-17-3-1 4 5 3v1.500H18V28l5-3-1-4-17 3v-3l17-8V8z"/></svg></a></div>
+  </section>
+  <button id="tekrar" hidden></button>
+  <div id="hata" class="kutu" hidden>Bu cihaz 3B görüntüyü açamadı. Tarayıcıyı güncelleyip yeniden dene.</div>
+</main>
+<script type="module" src="dag.js"></script>
+</body>
+</html>
