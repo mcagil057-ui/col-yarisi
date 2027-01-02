@@ -1,7 +1,7 @@
 /* Canavar Kamyon: devrilen kutu ve varillerin fiziği. Çizim yok; yerler (x, y, d), ileri = +d, üç boyutlu dünyada z = -d */
 import { Quaternion, Vector3 } from './three.module.min.js';
 const rast = (a, b) => a + Math.random() * (b - a), sinir = (x, a, b) => Math.max(a, Math.min(b, x)), Q = new Quaternion(), E = new Vector3();
-export const GOV = { B: 2.2, on: 2.8, ar: -2.8, alt: .15, ust: 3.0 };      // kamyonun çarpışma kutusu (tekerler dahil)
+export const GOV = { B: 2.3, on: 2.9, ar: -2.9, alt: 0, ust: 3.2 };      // kamyonun çarpışma kutusu (tekerler dahil)
 const K = .65, VR = .54, VB = .8, BAR = 10.78, G = 20;                      // kutu yarı kenarı; varil yarıçapı ve yarı boyu; bariyerin iç yüzü
 const eksen = o => { const { x, y, z, w } = o.q; return [[1 - 2 * (y * y + z * z), 2 * (x * y + w * z), -2 * (x * z - w * y)], [2 * (x * y - w * z), 1 - 2 * (x * x + z * z), -2 * (y * z + w * x)], [2 * (x * z + w * y), 2 * (y * z - w * x), -(1 - 2 * (x * x + y * y))]]; };      // yerel eksenler (x, y, d) olarak
 const nok = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -47,7 +47,7 @@ export function nesneAdim(l, h, T, araclar, zem, vur) {
   /* kamyon en son: hiçbir nesne içinde kalamaz */
   const ile = [-s, 0, c], yan = [c, 0, s];
   for (const o of l) { if (o.dis || Math.abs(o.d - T.d) > 5.5 || Math.abs(o.x - T.x) > 5.5) continue; const dx = o.x - T.x, dd = o.d - T.d, tx = dx * c + dd * s, tz = -dx * s + dd * c, hx = destek(o, yan), hd = destek(o, ile), hy = destek(o, YU);
-    const px = GOV.B + hx - Math.abs(tx), on = GOV.on + hd - tz, ar = tz - GOV.ar + hd, pu = T.y + GOV.ust + hy - o.y, pa = o.y + hy - T.y - (T.hava ? .5 : GOV.alt); if (px <= 0 || on <= 0 || ar <= 0 || pu <= 0 || pa <= 0) continue;
+    const ky = T.yan || 0, ko = T.one || 0, px = GOV.B + (T.en || 0) + Math.max(0, ky * Math.sign(tx)) + hx - Math.abs(tx), on = GOV.on + Math.max(0, ko) + hd - tz, ar = tz - GOV.ar + Math.max(0, -ko) + hd, pu = T.y + GOV.ust + .65 * sinir(1.9 - Math.abs(tz + .3) / (.55 + hd / 2), 0, 1) + (ko * sinir(tz, -2.9, 2.9) + ky * sinir(tx, -1.3, 1.3)) / 1.7 + hy - o.y, pa = o.y + hy - (T.hava ? T.y + .2 : T.alt); if (px <= 0 || on <= 0 || ar <= 0 || pu <= 0 || pa <= 0) continue;
     const ilk = !o.hz; uyan(o, l); o.tk = .12; const i = Math.sign(tx) || (Math.random() < .5 ? 1 : -1), yerde = o.ust > 0 || o.y - hy < zem(o.x, o.d) + .12 + pa; let ty = Math.min(px, on, ar, pu, yerde ? 1e9 : pa);
     if (ty === px && Math.abs(o.x + (i * px) * c) + destek(o, XU) > BAR) { firlat(o, hy, T, vur); continue; }      // bariyerle kamyon arasında sıkışan, bariyerin üstünden dışarı sıçrar
     const vt = T.v * c, kv = o.vd * c - o.vx * s; let vr = 0;
