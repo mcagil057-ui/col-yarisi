@@ -212,6 +212,8 @@ export class Solucan {
     for (const d of this.delik) { const ic = d.s < u + this.r && d.s > u - this.boy; if (ic && !d.pat) { d.pat = 1; toz(d.x, d.y, d.z, 46, this.r * 1.3, 11); d.yeni = 1; } else if (ic && Math.random() < .55) toz(d.x, d.y, d.z, 2, this.r * 1.05, 6); }
   }
   carpar(x, y, z, pay) { const c = V(); for (let i = 0; i <= HK; i += 2) { this.bul(this.u - i / HK * this.boy, c); const r = this.r * Math.pow(Math.max(0, 1 - Math.max(0, i / HK - .45) / .56), .62); if (r > .6 && Math.abs(c.z - z) < 2.2 && Math.abs(c.x - x) < r + pay && c.y + r > yuk(c.x, -c.z) + .8 && c.y - y < r + .8) return true; } return false; }
+  /* yere yakın gövde halkaları: f(x, d, yarıçap) */
+  kesit(y0, f) { const c = V(); for (let i = 0; i <= HK; i++) { this.bul(this.u - i / HK * this.boy, c); const r = this.r * Math.pow(Math.max(0, 1 - Math.max(0, i / HK - .45) / .56), .62), h = c.y - y0 - 1, q = r * r - Math.max(0, Math.abs(h) - .5) ** 2; if (r > .2 && q > .03) f(c.x, -c.z, Math.sqrt(q)); } }
   bitti() { return this.u > this.L + this.boy; }
   gizle() { this.ag.visible = this.bas.visible = false; }
 }
