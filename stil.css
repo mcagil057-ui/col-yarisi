@@ -154,3 +154,16 @@ a.mod svg{height:12cqw}
 #kart .kt{--k:calc((min(78cqw,31vw) - var(--n)*1.2cqw)/var(--n));width:min(8cqw,var(--k));height:min(8cqw,var(--k))}#kart.say .soz{font-size:7cqw;padding:0;max-width:46cqw}#kart.say{--nw:min(54cqw,100vw - 122cqw)}/* beşerli iki sıra: saymak kolay, arkadaki tabela da görünür */#kart.say #nesne{width:var(--nw);max-width:none;flex:none;justify-content:center;gap:1cqw}#kart.say .kt.nes{width:min(9.500cqw,var(--nw)/5 - 1.200cqw);height:min(9.500cqw,var(--nw)/5 - 1.200cqw)}
 #ust:has(~#kart:not([hidden])) #yol,#ust:has(~#soru:not([hidden])),#harita:has(~#soru:not([hidden])),#nitro:has(~#soru:not([hidden])){visibility:hidden}
 }
+/* beş oyunlu seçici */
+#mod{gap:1.8cqw}#mod a,#mod span{width:16.6cqw;height:15cqw;border-radius:2.4cqw}#mod svg{width:13.4cqw;height:8.4cqw}
+.modlar{gap:2.4cqw}.modlar a.mod{width:20cqw;height:15cqw}.modlar a.mod svg{width:16cqw}
+/* Denizaltı: toplanan inciler tepsisi ve sandığı gösteren ok */
+#kacInci{flex:none;min-width:12cqw;height:12cqw;display:grid;place-items:center;border-radius:3cqw;background:var(--b);color:#fff;font-size:9cqw;line-height:1}
+#tepsi{display:grid;grid-template-columns:repeat(5,auto);gap:.8cqw 1.4cqw}#kart #tepsi .kt.nes{width:9.600cqw;height:9.600cqw;animation-delay:0s}#tepsi .bosI{border:.7cqw dashed rgba(59,36,24,.45);border-radius:50%!important}
+#kart:has(#tepsi) #nesne,#kart.say:has(#tepsi) #nesne{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:2.400cqw;min-height:12cqw}
+#ok{position:absolute;width:13cqw;height:13cqw;margin:-13cqw 0 0 -6.500cqw;pointer-events:none;animation:hop .7s ease-in-out infinite alternate}#ok svg{width:100%;height:100%;fill:#ffd23f;stroke:#3b2418;stroke-width:1.400;stroke-linejoin:round}@keyframes hop{to{transform:translateY(-3cqw)}}
+@media (orientation:landscape){#ok{margin:-13cqw 0 0 -6.500cqw}#sahne:has(#ok) #ok{left:0}#kart:has(#tepsi) #nesne,#kart.say:has(#tepsi) #nesne{width:auto;min-height:0}#tepsi{grid-template-columns:repeat(7,auto)}#kart #tepsi .kt.nes{width:min(7.800cqw,3.5vw);height:min(7.800cqw,3.5vw)}#tepsi{gap:.6cqw min(1.4cqw,.5vw)}#kart.say:has(#tepsi) .soz{max-width:none;white-space:nowrap;font-size:min(6cqw,2.9vw)}}
+#yol:has(.dz){background:linear-gradient(90deg,#ffd23f var(--dolu,0%),rgba(255,244,224,.38) var(--dolu,0%))}#yol i.ben.dz{width:12cqw;height:8cqw;margin:-4cqw 0 0 -6cqw;border:0;background:none}#yol i.dz svg{width:100%;height:100%;overflow:visible;fill:var(--rn,#ffb400);stroke:#3b2418;stroke-width:2;paint-order:stroke;transform:scaleX(1)}
+#ust:has(.dz):has(~#kart:not([hidden])) #sira{visibility:hidden}
+#tepsi button svg{transform:scale(1.35)}
+@media (orientation:landscape) and (max-aspect-ratio:19/10){#kart #tepsi{grid-template-columns:repeat(5,auto)}}

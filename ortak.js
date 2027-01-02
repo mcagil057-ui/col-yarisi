@@ -11,7 +11,8 @@ export const bekle = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- konuşma (Osman) ---------- */
 const SESLER = ['n1','n2','n3','n4','n5','n6','n7','n8','n9','n10','arti','eksi','kaceder','olsun','ovgu2','ovgu3','ovgu4','ovgu5','kactane', ...[...Array(10)].map((_, i) => 'hepsi' + (i + 1)), ...Object.values(SES).map(a => 'kac_' + a)];
-const kaynak = {};
+export const sesEkle = l => SESLER.push(...l);
+const kaynak = {}; export const sesVar = a => !!kaynak[a];
 export const sesYukle = () => SESLER.forEach(async a => { try { const r = await fetch('ses/' + a + '.mp3'); if (!r.ok) throw 0; kaynak[a] = URL.createObjectURL(await r.blob()); } catch (e) {} });
 const calar = new Audio(); let soz = 0, kes = null;
 export function sus() { soz++; calar.pause(); kes && kes(); }
