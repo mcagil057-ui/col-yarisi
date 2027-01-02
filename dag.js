@@ -6,51 +6,68 @@ import * as G from './dag-goruntu.js';
 const { K, S } = G;
 const AYAR = {
   hiz: 43, fren: 21, ivme: 9,           // m/sn: en yüksek hız; m/sn²: fren ve gaz
-  yanHiz: 13, tut: 7,                    // direksiyon sonuna kadar çevrilince yana hız ve ona yetişme çabukluğu
-  savur: .24,                            // virajda dışa itilme (0: hiç yok, 1: gerçekteki kadar)
+  yanHiz: 11,                            // direksiyon sonuna kadar çevrilince yana hız
+  savur: .06,                            // virajda dışa itilme (0: hiç yok, 1: gerçekteki kadar)
   tur: 2.3,                              // direksiyon iki yana en çok kaç radyan döner
 };
-const RENK = ['#c8171e', '#1557d6', '#f0a80c', '#118a4a', '#5a2fb0', '#e9ecef'], RAKIP = 5, EN = 1.98, UZUN = 4.55, X = Y.SINIR - EN / 2;
+const RENK = ['#c8171e', '#1557d6', '#f0a80c', '#118a4a', '#5a2fb0', '#e9ecef'], RAKIP = 5, EN = 2.10, UZUN = 4.76, DUVAR = 7.2, X = DUVAR - EN / 2;      // arabanın ekranda görünen ölçüsü; DUVAR: bariyerin yüzü
 let durum = 'menu', zaman = 0, secili = 0, ben, rakip = [], hep = [], bitenler = [], dir = 0, dirHedef = 0, freni = 0, sarsinti = 0, menuA = 0, bitZ = 0;
 try { secili = sinir(+localStorage.getItem('col-yarisi-renk') || 0, 0, 5); } catch (e) {}
 
 /* ---------- yarış ---------- */
 function kur() {
-  const sira = [0, 1, 2, 3, 4, 5]; hep.forEach((m, i) => { const k = m.ben ? 3 : sira.splice(sira[0] === 3 ? 1 : 0, 1)[0]; Object.assign(m, { d: -k * 7.5, x: k % 2 ? 2.4 : -2.4, v: 0, vx: 0, it: 0, yaw: 0, yat: 0, yatV: 0, bur: 0, burV: 0, don: 0, teker: 0, carp: 0, bitti: 0, hx: k % 2 ? 2.4 : -2.4, karar: 0, tempo: 0, frenl: 0, ek: {}, px: 0 }); if (sira[0] === 3) sira.shift(); });
+  const sira = [0, 1, 2, 3, 4, 5]; hep.forEach((m, i) => { const k = m.ben ? 3 : sira.splice(sira[0] === 3 ? 1 : 0, 1)[0]; Object.assign(m, { d: -k * 7.5, x: k % 2 ? 2.4 : -2.4, v: 0, vx: 0, it: 0, yaw: 0, yat: 0, yatV: 0, bur: 0, burV: 0, don: 0, teker: 0, carp: 0, eng: 0, kay: 0, bitti: 0, hx: k % 2 ? 2.4 : -2.4, karar: 0, tempo: 0, frenl: 0, ek: {}, px: 0 }); if (sira[0] === 3) sira.shift(); });
   rakip.forEach((r, i) => r.tempo = [-.5, -1.0, -1.6, -2.3, -3.1][i] + rast(-.4, .4)); bitenler = []; zaman = 0; dir = dirHedef = 0; freni = 0; bitZ = 0;
 }
 const siraNo = m => 1 + hep.filter(o => o !== m && (o.bitti ? !m.bitti || o.bitti < m.bitti : !m.bitti && o.d > m.d)).length;
 
 function surus(m, h) {
   const gaz = durum === 'yaris' || durum === 'bitis', k = Y.egri(m.d), lim = Math.sqrt(19 / Math.max(.0016, Math.abs(k))); let hv = 0, hvx; m.carp = Math.max(0, m.carp - h);
-  if (m.ben) { const fr = freni && durum === 'yaris'; m.frenl = fr ? 1 : 0; hv = fr ? 0 : AYAR.hiz; hvx = (durum === 'bitis' ? sinir(-m.x * .8, -4, 4) : dir * AYAR.yanHiz) * sinir(m.v / 14, 0, 1); hvx -= k * m.v * m.v * AYAR.savur; }
+  if (m.ben) { const fr = freni && durum === 'yaris'; m.frenl = fr ? 1 : 0; hv = fr ? 0 : AYAR.hiz; hvx = durum === 'bitis' ? sinir(-m.x * .8, -4, 4) : dir * Math.min(AYAR.yanHiz, Math.max(6, m.v) * .32); }
   else {
     if (zaman > m.karar) { m.karar = zaman + rast(1.2, 3); m.ist = sinir(k * 380 + rast(-3.4, 3.4), -4.4, 4.4); } m.hx = m.ist ?? m.hx; hv = AYAR.hiz + m.tempo + Math.sin(zaman * .3 + m.no * 2) * .9 - Math.max(0, Math.abs(k) * 1000 - 5) * .22; if (m.d - ben.d > 45) hv -= sinir((m.d - ben.d - 45) * .14, 0, ben.v < 15 ? 22 : 15);      // çok önde giden bekler
     m.frenl = 0; for (const o of hep) if (o !== m && o.d > m.d && o.d - m.d < 9 + Math.max(0, m.v - o.v) * 1.3 && Math.abs(o.x - m.hx) < EN + .5) { const l = [1, -1].filter(s => Math.abs(o.x + s * 2.9) < X - .3).sort((a, b) => Math.abs(o.x + a * 2.9 - m.x) - Math.abs(o.x + b * 2.9 - m.x)), s = m.gec === o && zaman < m.gecZ && l.includes(m.gecY) ? m.gecY : l[0]; if (s) { if (m.gec !== o || zaman >= m.gecZ || s !== m.gecY) { m.gec = o; m.gecY = s; m.gecZ = zaman + 2.5; } m.hx = o.x + s * 2.9; }      // geçeceği yanı seçince vazgeçmez, öndeki kıvrılsa da arkasında kalmaz
       if (Math.abs(o.x - m.x) < EN + .15 && o.d - m.d < UZUN + 3.5) { hv = Math.min(hv, Math.max(0, o.v - .8)); m.frenl = m.v > o.v + 2 ? 1 : 0; } }
-    hvx = sinir((m.hx - m.x) * 1.6, -5.5, 5.5) * sinir(m.v / 14, durum === 'yaris' ? .45 : 0, 1);      // önünde duran araba varsa yana açılıp geçer
+    for (const o of hep) if (o !== m && Math.abs(o.d - m.d) < UZUN + 1.5 && Math.abs(o.x - m.x) > 1) { const y = Math.sign(o.x - m.x); if ((m.hx - (o.x - y * (EN + .35))) * y > 0) m.hx = o.x - y * (EN + .35); }      // yanındaki arabanın üstüne kırmaz
+    m.hx = sinir(m.hx, -X + .25, X - .25); hvx = sinir((m.hx - m.x) * 1.6, -5.5, 5.5) * sinir(m.v / 14, durum === 'yaris' ? .45 : 0, 1);      // önünde duran araba varsa yana açılıp geçer
   }
   if (durum === 'bitis' || m.bitti) { hv = m.d > Y.BOY + 330 ? 0 : 24; if (m.ben) m.frenl = m.v > 25 ? 1 : 0; } if (!gaz) hv = 0;
-  const ov = m.v; m.v += sinir((hv - m.v) * 2.2, -(m.frenl || m.bitti ? AYAR.fren : 7), AYAR.ivme * (1.25 - .85 * sinir(m.v / AYAR.hiz, 0, 1))) * h; if (m.v < .02 && hv === 0) m.v = 0;
-  m.vx += (hvx - m.vx) * (1 - Math.exp(-h * AYAR.tut)); m.it *= Math.exp(-h * 4); const ox = m.x; m.x += (m.vx + m.it) * h; m.d += m.v * h;
-  if (Math.abs(m.x) > X) { const y = Math.sign(m.x), c = (m.vx + m.it) * y; m.x = y * X; if (c > 2.2) bariyer(m, c); m.vx = Math.min(m.vx * y, 0) * y; m.it = c > .5 ? -y * Math.min(3.2, c * .28) : m.it * .5; if (hvx * y > .7) { m.surt = .12; m.v -= Math.max(0, m.v - 24) * Math.min(1.1, .45 + hvx * y * .12) * h; } } m.surt = Math.max(0, (m.surt || 0) - h);      // bariyere sürttükçe yavaşlar
+  const ov = m.v, ky = Math.min(m.kay, 32 * h); m.kay -= ky; m.v -= ky; m.v += sinir((hv - m.v) * 2.2, -(m.frenl || m.bitti ? AYAR.fren : 7), AYAR.ivme * (1.25 - .85 * sinir(m.v / AYAR.hiz, 0, 1))) * h; if (m.v < .02 && hv === 0) m.v = 0;
+  if (m.eng && zaman > m.engZ) m.eng = 0; const enY = Math.min(.32, AYAR.yanHiz / Math.max(1, m.v)); let hy = m.v > .3 ? Math.asin(sinir(hvx / Math.max(6, m.v), -enY, enY)) : 0; if (hy * (m.eng || 0) > 0) hy = 0;
+  const dh = Math.min(m.v * .22, (m.ben ? 46 : 15) / Math.max(5, m.v)), oy = m.yaw; m.yaw += sinir((hy - m.yaw) * (m.ben ? 12 : 5), -dh, dh) * h;      // direksiyon burnu çevirir; dönüş hızı araba hızına bağlı, yerinde dönmez
+  m.vx = Math.sin(m.yaw) * m.v - k * m.v * m.v * (m.ben ? AYAR.savur : 0); m.it *= Math.exp(-h * 4); m.x += (m.vx + m.it) * h; m.d += m.v * Math.cos(m.yaw) * h;
+  const e = yer(m); if (Math.abs(m.x) > e) { const y = Math.sign(m.x), c = (m.vx + m.it) * y; m.x = y * e; if (c > 2.2 && !(m.eng === y)) { bariyer(m, c); m.it = -y * Math.min(1.6, c * .15); } else if (m.it * y > 0) m.it = 0; if (c > 0) engel(m, y); if (hvx * y > .7) { m.surt = .12; m.v -= Math.max(0, m.v - 24) * Math.min(1.1, .45 + hvx * y * .12) * h; } } m.surt = Math.max(0, (m.surt || 0) - h);      // bariyere sürttükçe yavaşlar
   /* gövde: yay ve amortisör gibi yatar, frende burnu iner */
-  const av = (m.v - ov) / h, ay = (m.vx - (m.ovx || 0)) / h * .5 + k * m.v * m.v; m.ovx = m.vx; m.yatV += ((sinir(ay * .0035, -.07, .07) - m.yat) * 130 - m.yatV * 13) * h; m.yat += m.yatV * h; m.burV += ((sinir(av * -.0026, -.035, .045) - m.bur) * 120 - m.burV * 12) * h; m.bur += m.burV * h;
-  const yh = Math.atan2(m.vx + m.it, Math.max(9, m.v)) * 1.25; m.yaw += (yh - m.yaw) * (1 - Math.exp(-h * 9)); { const pay = Math.max(0, 7.20 - Math.abs(m.x) - .93) / 2.2; if (Math.sign(m.yaw) === Math.sign(m.x) || pay < .2) m.yaw = sinir(m.yaw, -Math.max(pay, .01), Math.max(pay, .01)); } m.don = (m.don + Math.min(m.v * 2.6, 17) * h) % 6.28318531; const ta = m.ben ? dir * .42 * (1 - .5 * m.v / AYAR.hiz) + k * 2.7 : yh * 1.2 + k * 2.7; m.teker += (ta - m.teker) * (1 - Math.exp(-h * 14));
+  const av = (m.v - ov) / h, dy = (m.yaw - oy) / h, ay = dy * m.v * .5 + k * m.v * m.v; m.yatV += ((sinir(ay * .0035, -.07, .07) - m.yat) * 130 - m.yatV * 13) * h; m.yat += m.yatV * h; m.burV += ((sinir(av * -.0026, -.035, .045) - m.bur) * 120 - m.burV * 12) * h; m.bur += m.burV * h;
+  m.don = (m.don + Math.min(m.v * 2.6, 17) * h) % 6.28318531; const ta = sinir(dy * 2.7 / Math.max(6, m.v), -.3, .3) + (m.ben ? dir * .3 * (1 - .6 * m.v / AYAR.hiz) : 0) + k * 2.7; m.teker += (ta - m.teker) * (1 - Math.exp(-h * 14));
 }
-function bariyer(m, c) { m.v *= 1 - sinir(c * .012, .03, .16); if (Math.abs(m.d - ben.d) < 60) { m.kiv = Math.min(1, c / 8); } if (m.ben) { sarsinti = sinir(c * .06, .15, .7); bip(rast(120, 190), 45, .28, 'square', .07); bip(rast(1500, 2300), 500, .16, 'sawtooth', .03); } }
+function bariyer(m, c) { m.kay = m.v * sinir(c * .012, .03, .16); if (Math.abs(m.d - ben.d) < 60) { m.kiv = Math.min(1, c / 8); } if (m.ben) { sarsinti = sinir(c * .06, .15, .7); bip(rast(120, 190), 45, .28, 'square', .07); bip(rast(1500, 2300), 500, .16, 'sawtooth', .03); } }
+/* arabanın dünyadaki yeri ve baktığı yön: çarpışma ekranda görünen dönük gövdeyle hesaplanır */
+function kutula(m) { Y.nokta(m.d, m.x, m.q ||= {}); const a = m.q.a + m.yaw; m.ic = Math.cos(a); m.is = Math.sin(a); }
+const tm = { p: 0, l: 0, d: 0 };      // değme: derinlik, a'dan b'ye yön (yana, ileri)
+function degme(a, b) {
+  const dx = b.q.x - a.q.x, dz = b.q.z - a.q.z; let en = 1e9, nx = 0, nz = 0;
+  for (let i = 0; i < 4; i++) { const m = i < 2 ? a : b, ex = i % 2 ? m.is : m.ic, ez = i % 2 ? -m.ic : m.is, u = dx * ex + dz * ez, p = (Math.abs(a.ic * ex + a.is * ez) + Math.abs(b.ic * ex + b.is * ez)) * EN / 2 + (Math.abs(a.is * ex - a.ic * ez) + Math.abs(b.is * ex - b.ic * ez)) * UZUN / 2 - Math.abs(u); if (p <= 0) return false; if (p < en) { en = p; const y = u < 0 ? -1 : 1; nx = ex * y; nz = ez * y; } }
+  const o = (a.q.a + b.q.a) / 2, c = Math.cos(o), n = Math.sin(o); tm.p = en; tm.l = nx * c + nz * n; tm.d = nx * n - nz * c; return true;
+}
+/* dönük arabanın köşesi bariyere değmeden gidebileceği en uzak yan */
+const yer = m => DUVAR - EN / 2 * Math.cos(m.yaw) - UZUN / 2 * Math.abs(Math.sin(m.yaw));
 /* m, y yönünde gidemez mi: yol kenarına dayanmış ya da kenara dayanmış bir başkasına yaslanmış */
-const dolu = (m, y, l, KEN, k = 0) => m.x * y >= KEN - .02 || (k < 4 && l.some(o => o !== m && !o.ben && (o.x - m.x) * y > 0 && Math.abs(o.x - m.x) < EN + .03 && Math.abs(o.d - m.d) < UZUN && dolu(o, y, l, KEN, k + 1)));
+const dolu = (m, y, k = 0) => m.x * y >= yer(m) - .02 || (k < 4 && hep.some(o => o !== m && !o.ben && (o.x - m.x) * y > 0 && Math.abs(o.x - m.x) < EN + .25 && Math.abs(o.d - m.d) < UZUN - .3 && dolu(o, y, k + 1)));
 /* arabalar katıdır: iç içe geçen çift aynı adımda ayrılır; çocuğun yolunu yalnız bariyere dayanmış araba keser */
 function carpisma() {
-  for (let tur = 0; tur < 14; tur++) for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
-    const a = hep[i], b = hep[j], dx = b.x - a.x, dd = b.d - a.d; let ix = EN - Math.abs(dx), id = UZUN - Math.abs(dd); if (ix <= 0 || id <= 0) { if (!tur) a.ek[b.no] = 0; continue; }
-    const ilk = !a.ek[b.no]; let yn = a.ek[b.no] ||= ix < id ? 1 : 2; if (!tur && (yn === 1 ? id < ix * .4 : ix < id * .4)) yn = a.ek[b.no] = 3 - yn;
-    if (yn === 1) { ix = Math.min(ix, .1); const y = Math.sign(dx) || 1, pa = a.ben ? (dolu(b, y, hep, X) ? 1 : 0) : .5, hz = (a.vx + a.it - b.vx - b.it) * y; b.x += y * ix * (1 - pa); a.x -= y * ix * pa; if (a.ben && pa) { if (a.vx * y > 0) a.vx = 0; if (a.it * y > 0) a.it = 0; } else if (hz > 0) { b.it += y * hz * (1 - pa) * 1.05; a.it -= y * hz * pa * 1.05; } if (ilk && hz > 1.5) vurus(a, b, hz);
-      for (const [m, o, q] of [[a, b, -y], [b, a, y]]) if (Math.abs(m.x) > X) { const f = Math.abs(m.x) - X; m.x = Math.sign(m.x) * X; m.it = 0; o.x = sinir(o.x - q * f, -X, X); if (o.vx * q > 0) o.vx = 0; } }
-    else { const on = dd > 0 ? b : a, ar = dd > 0 ? a : b, hz = ar.v - on.v; id = Math.min(id, .12); if (ilk && hz > 2) vurus(a, b, hz); if (ar.ben) { on.d += id; if (hz > 0) { on.v += hz * .75; ar.v -= hz * .22; } } else if (on.ben) { ar.d -= id; ar.v = Math.min(ar.v, on.v); } else { on.d += id / 2; ar.d -= id / 2; if (hz > 0) { const o = (on.v + ar.v) / 2; on.v = o + .3; ar.v = o - .3; } } on.it += on.x > ar.x ? .12 : -.12; }
-  }
+  hep.forEach(kutula);
+  for (let tur = 0; tur < 16; tur++) { let var_ = 0; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
+    const a = hep[i], b = hep[j]; if (Math.abs(a.d - b.d) > UZUN + 1 || !degme(a, b)) continue; var_ = 1; const { p, l, d } = tm, yan = Math.abs(l) > Math.abs(d), y = Math.sign(l) || 1;
+    const sikis = a.ben && yan && dolu(b, y), pa = a.ben ? (sikis ? 1 : tur > 10 ? .5 : 0) : .5, hiz = (a.v - b.v) * d + (a.vx + a.it - b.vx - b.it) * l;
+    a.x -= l * p * pa; a.d -= d * p * pa; b.x += l * p * (1 - pa); b.d += d * p * (1 - pa);
+    if (sikis) engel(a, y); else if (hiz > 0) { const wa = !a.ben ? 1 : yan || d < 0 ? 0 : .28, g = hiz * 1.05 / (wa + 1); a.v = Math.max(0, a.v - g * wa * d); b.v = Math.max(0, b.v + g * d); if (wa && !a.ben) a.it -= g * l; b.it += g * l; }
+    if (zaman - (a.ek[b.no] ?? -9) > .3 && hiz > 1.5) vurus(a, b, hiz); a.ek[b.no] = zaman;
+    for (const m of [a, b]) { const e = yer(m); if (Math.abs(m.x) > e) m.x = Math.sign(m.x) * e; kutula(m); } }
+    if (!var_) break; }
 }
+/* bir yana dayanan araba o yana dönmeyi bırakır, burnu düzelir */
+function engel(m, y) { m.eng = y; m.engZ = zaman + .06; }
 function vurus(a, b, h) { if (!a.ben && !b.ben) return; sarsinti = Math.max(sarsinti, sinir(h * .05, .12, .5)); bip(rast(90, 130), 40, .22, 'square', .07); }
 
 function adim(dt) {
